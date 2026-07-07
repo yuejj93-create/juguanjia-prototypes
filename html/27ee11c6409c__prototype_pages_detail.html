@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 灵感详情</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC', 'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #FAF8F3; margin: 0; width: 375px; min-height: 812px; }
+  .status-bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .nav-blur { background: rgba(250,248,243,0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+  .icon-btn { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-btn:hover { background: rgba(26,26,26,0.05); }
+  .tag { display: inline-block; font-size: 12px; padding: 6px 12px; border-radius: 12px; font-weight: 500; }
+  .related-card { background: white; border-radius: 16px; padding: 14px; cursor: pointer; transition: all 0.2s; }
+  .related-card:active { transform: scale(0.98); }
+  .quote-mark { font-size: 80px; line-height: 0.6; color: #FFD4A3; font-family: Georgia, serif; }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Sticky nav -->
+<div class="nav-blur sticky top-0 z-40">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[12px]"></i><i class="fa-solid fa-wifi text-[12px]"></i><i class="fa-solid fa-battery-full text-[14px]"></i></span>
+  </div>
+  <div class="px-4 pt-1 pb-3 flex items-center justify-between">
+    <div class="icon-btn" onclick="location.href='home.html'">
+      <i class="fa-solid fa-chevron-left text-ink"></i>
+    </div>
+    <div class="flex items-center gap-1">
+      <div class="icon-btn"><i class="fa-solid fa-share-nodes text-ink text-sm"></i></div>
+      <div class="icon-btn" onclick="location.href='edit.html'"><i class="fa-solid fa-pen text-ink text-sm"></i></div>
+      <div class="icon-btn"><i class="fa-solid fa-ellipsis text-ink text-sm"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Content -->
+<div class="px-7 pt-2 pb-32">
+
+  <!-- Source meta -->
+  <div class="flex items-center gap-2 mb-4">
+    <div class="w-7 h-7 rounded-full bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80');"></div>
+    <div>
+      <p class="text-[12px] font-semibold text-ink">林夕</p>
+      <p class="text-[10px] text-ink-3">2026 年 7 月 1 日 · 14:32</p>
+    </div>
+  </div>
+
+  <!-- Big image -->
+  <div class="rounded-3xl overflow-hidden mb-7" style="box-shadow: 0 12px 32px rgba(26,26,26,0.08);">
+    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" class="w-full h-72 object-cover" alt="光影">
+  </div>
+
+  <!-- Quote-style main text -->
+  <div class="relative pl-5 mb-6">
+    <div class="absolute left-0 top-0 bottom-0 w-0.5 rounded-full" style="background: linear-gradient(180deg, #FF6B47, #FFD4A3);"></div>
+    <p class="text-[22px] text-ink leading-relaxed font-semibold" style="letter-spacing: -0.01em; line-height: 1.45;">光穿过百叶窗打在旧木桌上的颗粒感，<br>那种时间的重量。</p>
+  </div>
+
+  <!-- Sub note -->
+  <div class="rounded-2xl p-5 mb-6" style="background: #F5F2EC;">
+    <div class="flex items-center gap-2 mb-2">
+      <i class="fa-solid fa-feather text-brand text-xs"></i>
+      <span class="text-[10px] text-ink-2 font-semibold tracking-widest">我的补充 · 补充于 7 月 1 日</span>
+    </div>
+    <p class="text-[14px] text-ink-2 leading-relaxed" style="line-height: 1.7;">这种颗粒感是物理的，也是时间的。<br>想起小时候在奶奶家，下午 3 点的光总是温吞的，<br>它把整个房间变成了琥珀色。</p>
+  </div>
+
+  <!-- Tags -->
+  <div class="mb-7">
+    <p class="text-[10px] text-ink-3 font-semibold tracking-widest mb-3">主题</p>
+    <div class="flex flex-wrap gap-2">
+      <span class="tag" style="background: #FFE8D4; color: #E5563A;">#摄影</span>
+      <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#日常</span>
+      <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#光影</span>
+      <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#怀旧</span>
+    </div>
+  </div>
+
+  <!-- AI Insight -->
+  <div class="rounded-2xl p-5 mb-7" style="background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%); color: white;">
+    <div class="flex items-center gap-2 mb-3">
+      <i class="fa-solid fa-sparkles text-brand text-xs"></i>
+      <span class="text-[10px] text-brand font-semibold tracking-widest">AI 洞察</span>
+    </div>
+    <p class="text-[13px] leading-relaxed" style="color: rgba(255,255,255,0.85); line-height: 1.7;">这条灵感与你 6 月 12 日记录的一条"老宅子里午后的光"在情绪上高度相似。看起来你对"时间的视觉化"有持续的关注。</p>
+    <button class="mt-3 text-[11px] text-brand font-semibold flex items-center gap-1.5">
+      查看相似灵感 <i class="fa-solid fa-arrow-right text-[9px]"></i>
+    </button>
+  </div>
+
+  <!-- Related inspirations -->
+  <div class="mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <p class="text-[15px] font-bold text-ink">相关灵感 · 3</p>
+      <button class="text-[11px] text-brand font-semibold">查看全部</button>
+    </div>
+    <div class="space-y-3">
+      <div class="related-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <p class="text-[13px] text-ink leading-relaxed mb-2">老宅子里午后的光，把整个房间变成了琥珀色</p>
+        <div class="flex items-center justify-between">
+          <span class="text-[10px]" style="color: #9B9B9B;">2026 / 06 / 12</span>
+          <span class="text-[10px] tag" style="background: #E8E4DC; color: #1A1A1A;">#摄影</span>
+        </div>
+      </div>
+      <div class="related-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <p class="text-[13px] text-ink leading-relaxed mb-2">颗粒感的物理性 — 摄影师的"看见"是被训练出来的</p>
+        <div class="flex items-center justify-between">
+          <span class="text-[10px]" style="color: #9B9B9B;">2026 / 06 / 03</span>
+          <span class="text-[10px] tag" style="background: #E8E4DC; color: #1A1A1A;">#摄影</span>
+        </div>
+      </div>
+      <div class="related-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <p class="text-[13px] text-ink leading-relaxed mb-2">为什么日式电影里的光总是"克制的温暖"</p>
+        <div class="flex items-center justify-between">
+          <span class="text-[10px]" style="color: #9B9B9B;">2026 / 05 / 28</span>
+          <span class="text-[10px] tag" style="background: #E8E4DC; color: #1A1A1A;">#电影</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Action bar bottom -->
+<div class="fixed bottom-0 left-0 right-0 px-6 py-4 z-30" style="width: 375px; background: rgba(250,248,243,0.85); backdrop-filter: blur(20px); border-top: 1px solid rgba(26,26,26,0.05);">
+  <div class="flex items-center gap-2.5">
+    <button class="flex-1 bg-ink text-white rounded-2xl py-3.5 text-sm font-semibold flex items-center justify-center gap-2" style="box-shadow: 0 4px 12px rgba(26,26,26,0.15);">
+      <i class="fa-solid fa-pen text-xs"></i> 补充笔记
+    </button>
+    <button class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+      <i class="fa-regular fa-bookmark text-ink text-base"></i>
+    </button>
+    <button class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+      <i class="fa-solid fa-share-nodes text-ink text-base"></i>
+    </button>
+  </div>
+</div>
+
+<div class="home-indicator"></div>
+</body>
+</html>

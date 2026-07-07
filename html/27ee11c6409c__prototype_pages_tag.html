@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 主题图谱</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC', 'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #F5F2EC; margin: 0; width: 375px; min-height: 812px; }
+  .status-bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .nav-blur { background: rgba(245,242,236,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(26,26,26,0.04); }
+  .tab-bar-blur { background: rgba(250,248,243,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(26,26,26,0.06); }
+  .tab-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #9B9B9B; font-size: 10px; cursor: pointer; padding: 6px 0; }
+  .tab-item.active { color: #1A1A1A; }
+  .tab-item.active i { color: #FF6B47; }
+  .fab { position: fixed; bottom: 92px; right: 20px; width: 60px; height: 60px; border-radius: 20px; background: #FF6B47; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50; box-shadow: 0 12px 32px rgba(255,107,71,0.4); }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tag-bubble { display: inline-flex; align-items: center; gap: 4px; border-radius: 14px; padding: 6px 12px; cursor: pointer; transition: all 0.2s; }
+  .tag-bubble:hover { transform: translateY(-2px); }
+  .tag-bubble.size-xl { font-size: 18px; font-weight: 700; padding: 10px 16px; }
+  .tag-bubble.size-lg { font-size: 16px; font-weight: 600; padding: 8px 14px; }
+  .tag-bubble.size-md { font-size: 14px; font-weight: 500; padding: 6px 12px; }
+  .tag-bubble.size-sm { font-size: 12px; font-weight: 500; padding: 5px 10px; }
+  .suggest-card { background: white; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<div class="nav-blur sticky top-0 z-40">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[12px]"></i><i class="fa-solid fa-wifi text-[12px]"></i><i class="fa-solid fa-battery-full text-[14px]"></i></span>
+  </div>
+  <div class="px-5 pt-1 pb-3 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-ink" style="letter-spacing: -0.02em;">图谱</h1>
+    <button class="w-9 h-9 rounded-full bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+      <i class="fa-solid fa-sliders text-ink text-sm"></i>
+    </button>
+  </div>
+</div>
+
+<div class="px-5 pt-4 pb-32">
+
+  <!-- Top tags cloud -->
+  <div class="bg-white rounded-3xl p-5 mb-5" style="box-shadow: 0 4px 16px rgba(26,26,26,0.06);">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-[14px] font-bold text-ink">你关注的主题</h3>
+      <span class="text-[10px] text-ink-3">字号 = 灵感数</span>
+    </div>
+    <div class="tag-cloud">
+      <span class="tag-bubble size-xl" style="background: #FF6B47; color: white;" onclick="location.href='tag-detail.html'">#设计 <span class="text-[12px] opacity-80">42</span></span>
+      <span class="tag-bubble size-lg" style="background: #FFD4A3; color: #1A1A1A;">#摄影 <span class="text-[11px] opacity-70">28</span></span>
+      <span class="tag-bubble size-lg" style="background: #1A1A1A; color: #FAF8F3;">#产品 <span class="text-[11px] opacity-80">23</span></span>
+      <span class="tag-bubble size-md" style="background: white; color: #1A1A1A; border: 1px solid #E8E4DC;">#生活 <span class="text-[10px] opacity-70">19</span></span>
+      <span class="tag-bubble size-md" style="background: white; color: #1A1A1A; border: 1px solid #E8E4DC;">#电影 <span class="text-[10px] opacity-70">16</span></span>
+      <span class="tag-bubble size-md" style="background: white; color: #1A1A1A; border: 1px solid #E8E4DC;">#阅读 <span class="text-[10px] opacity-70">14</span></span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#写作</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#旅行</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#商业</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#科技</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#艺术</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#金句</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#配色</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">#心理学</span>
+      <span class="tag-bubble size-sm" style="background: #F5F2EC; color: #1A1A1A;">+ 更多</span>
+    </div>
+  </div>
+
+  <!-- Top themes monthly -->
+  <div class="mb-5">
+    <h3 class="text-[14px] font-bold text-ink mb-3 px-1">本月最活跃主题</h3>
+    <div class="space-y-2.5">
+      <div class="bg-white rounded-2xl p-4 flex items-center gap-3" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-10 h-10 rounded-xl bg-brand flex items-center justify-center text-white font-bold text-base">1</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[14px] text-ink font-semibold">#设计</p>
+          <p class="text-[10px] text-ink-3">+12 条新灵感</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[18px] font-bold text-ink">42</p>
+          <p class="text-[9px] text-moss">↑ 28%</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex items-center gap-3" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-base" style="background: #6B6B6B;">2</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[14px] text-ink font-semibold">#摄影</p>
+          <p class="text-[10px] text-ink-3">+8 条新灵感</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[18px] font-bold text-ink">28</p>
+          <p class="text-[9px] text-moss">↑ 14%</p>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 flex items-center gap-3" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-base" style="background: #9B9B9B;">3</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[14px] text-ink font-semibold">#产品</p>
+          <p class="text-[10px] text-ink-3">+5 条新灵感</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[18px] font-bold text-ink">23</p>
+          <p class="text-[9px] text-ink-3">— 持平</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI insight -->
+  <div class="rounded-3xl p-5 mb-5" style="background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%); color: white;">
+    <div class="flex items-center gap-2 mb-3">
+      <i class="fa-solid fa-sparkles text-brand text-xs"></i>
+      <span class="text-[10px] text-brand font-semibold tracking-widest">AI 主题洞察</span>
+    </div>
+    <p class="text-[13px] leading-relaxed mb-3" style="color: rgba(255,255,255,0.85); line-height: 1.7;">本月你在 <span class="text-brand font-semibold">#设计</span>、<span class="text-brand font-semibold">#摄影</span>、<span class="text-brand font-semibold">#生活</span> 三个主题上交叉最为频繁。它们之间有一条隐藏的线：都在关注"日常的视觉美学"。</p>
+    <button class="text-[11px] text-brand font-semibold flex items-center gap-1.5">
+      看看 AI 怎么发现这条线 <i class="fa-solid fa-arrow-right text-[9px]"></i>
+    </button>
+  </div>
+
+  <!-- Suggested new tags -->
+  <div>
+    <div class="flex items-center justify-between mb-3 px-1">
+      <h3 class="text-[14px] font-bold text-ink">AI 推荐关注</h3>
+      <button class="text-[10px] text-ink-3">隐藏</button>
+    </div>
+    <div class="space-y-2.5">
+      <div class="suggest-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: #FFE8D4;">
+          <i class="fa-solid fa-lightbulb text-brand text-xs"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] text-ink font-medium">#建筑</p>
+          <p class="text-[10px] text-ink-3">和你关注的 #设计 主题高度相关</p>
+        </div>
+        <button class="text-[11px] text-brand font-semibold">+ 关注</button>
+      </div>
+      <div class="suggest-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: #E8E4DC;">
+          <i class="fa-solid fa-palette text-ink text-xs"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] text-ink font-medium">#配色</p>
+          <p class="text-[10px] text-ink-3">你已记录 4 条相关灵感</p>
+        </div>
+        <button class="text-[11px] text-brand font-semibold">+ 关注</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<div class="fab" onclick="location.href='capture.html'">
+  <i class="fa-solid fa-plus text-xl"></i>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar-blur fixed bottom-0 left-0 right-0 z-40" style="width: 375px;">
+  <div class="flex items-center justify-around py-2.5">
+    <div class="tab-item" onclick="location.href='home.html'">
+      <i class="fa-solid fa-stream text-lg"></i>
+      <span>时间线</span>
+    </div>
+    <div class="tab-item" onclick="location.href='calendar.html'">
+      <i class="fa-solid fa-calendar text-lg"></i>
+      <span>回顾</span>
+    </div>
+    <div class="tab-item active">
+      <i class="fa-solid fa-diagram-project text-lg"></i>
+      <span>图谱</span>
+    </div>
+    <div class="tab-item" onclick="location.href='profile.html'">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span>我的</span>
+    </div>
+  </div>
+  <div style="height: 8px;"></div>
+</div>
+
+<div class="home-indicator"></div>
+</body>
+</html>

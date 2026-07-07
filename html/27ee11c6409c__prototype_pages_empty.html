@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 空状态</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC', 'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #F5F2EC; margin: 0; width: 375px; min-height: 812px; }
+  .status-bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .nav-blur { background: rgba(245,242,236,0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(26,26,26,0.04); }
+  .tab-bar-blur { background: rgba(250,248,243,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(26,26,26,0.06); }
+  .tab-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #9B9B9B; font-size: 10px; cursor: pointer; transition: all 0.2s; padding: 6px 0; }
+  .tab-item.active { color: #1A1A1A; }
+  .tab-item.active i { color: #FF6B47; }
+  .fab { position: fixed; bottom: 92px; right: 20px; width: 60px; height: 60px; border-radius: 20px; background: #FF6B47; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50; box-shadow: 0 12px 32px rgba(255,107,71,0.4); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.5; }
+  .suggest-card { background: white; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float { animation: float 3s ease-in-out infinite; }
+  .float-2 { animation: float 3s ease-in-out infinite 0.5s; }
+  .float-3 { animation: float 3s ease-in-out infinite 1s; }
+  .btn-primary { background: #FF6B47; color: white; border-radius: 14px; padding: 14px 24px; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border: none; box-shadow: 0 8px 24px rgba(255,107,71,0.3); }
+  .btn-primary:active { transform: scale(0.98); }
+  .arrow-down { position: absolute; bottom: 100px; right: 30px; color: #FF6B47; font-size: 18px; animation: bounce 1.5s infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<div class="nav-blur sticky top-0 z-40">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[12px]"></i><i class="fa-solid fa-wifi text-[12px]"></i><i class="fa-solid fa-battery-full text-[14px]"></i></span>
+  </div>
+  <div class="px-5 pt-1 pb-3 flex items-center justify-between">
+    <div>
+      <p class="text-[11px] text-ink-2 font-medium">下午好，林夕</p>
+      <h1 class="text-2xl font-bold text-ink" style="letter-spacing: -0.02em;">拾光</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="w-9 h-9 rounded-full bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <i class="fa-solid fa-magnifying-glass text-ink text-sm"></i>
+      </button>
+      <button class="w-9 h-9 rounded-full bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <i class="fa-solid fa-chart-line text-ink text-sm"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Empty state -->
+<div class="px-7 pt-8 pb-32 relative">
+  <div class="blob" style="width: 240px; height: 240px; background: #FFD4A3; top: 0; right: -60px;"></div>
+
+  <div class="relative">
+    <!-- Decorative scattered elements -->
+    <div class="absolute top-12 right-8 text-3xl float">✨</div>
+    <div class="absolute top-32 left-2 text-2xl float-2">💡</div>
+    <div class="absolute top-64 right-12 text-2xl float-3">🌿</div>
+
+    <!-- Central illustration -->
+    <div class="flex justify-center mt-12 mb-10">
+      <div class="relative">
+        <div class="w-32 h-32 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #FFD4A3 0%, #FF6B47 100%); box-shadow: 0 20px 40px rgba(255,107,71,0.2);">
+          <i class="fa-solid fa-feather text-white text-4xl"></i>
+        </div>
+        <div class="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-ink flex items-center justify-center" style="box-shadow: 0 4px 12px rgba(26,26,26,0.15);">
+          <i class="fa-solid fa-plus text-white text-xs"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <h2 class="text-3xl font-bold text-ink text-center mb-3" style="letter-spacing: -0.02em;">拾起你的第一束光</h2>
+    <p class="text-[15px] text-ink-2 text-center mb-10 leading-relaxed" style="font-weight: 300;">想到什么就记什么。<br>文字、图片、链接、声音，都可以。</p>
+
+    <!-- Suggestion cards -->
+    <div class="space-y-2.5 mb-10">
+      <p class="text-[10px] text-ink-3 font-semibold tracking-widest mb-3 px-1">不知道记什么？试试这些</p>
+
+      <div class="suggest-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-8 h-8 rounded-full bg-brand-soft flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-quote-left text-brand text-xs"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-[13px] text-ink font-medium">记一句打动你的话</p>
+        </div>
+        <i class="fa-solid fa-arrow-right text-ink-3 text-xs"></i>
+      </div>
+
+      <div class="suggest-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: #E8E4DC;">
+          <i class="fa-solid fa-image text-ink text-xs"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-[13px] text-ink font-medium">拍一张让你停下来的画面</p>
+        </div>
+        <i class="fa-solid fa-arrow-right text-ink-3 text-xs"></i>
+      </div>
+
+      <div class="suggest-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: #E8E4DC;">
+          <i class="fa-solid fa-link text-ink text-xs"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-[13px] text-ink font-medium">存一个想稍后细看的链接</p>
+        </div>
+        <i class="fa-solid fa-arrow-right text-ink-3 text-xs"></i>
+      </div>
+
+      <div class="suggest-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background: #E8E4DC;">
+          <i class="fa-solid fa-microphone text-ink text-xs"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-[13px] text-ink font-medium">录一段脑子里的声音</p>
+        </div>
+        <i class="fa-solid fa-arrow-right text-ink-3 text-xs"></i>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex flex-col items-center">
+      <button class="btn-primary" onclick="location.href='capture.html'">
+        <i class="fa-solid fa-plus text-xs"></i> 捕捉第一条灵感
+      </button>
+      <div class="arrow-down">↓</div>
+      <p class="text-[11px] text-brand font-medium mt-2">点这里，或右下角按钮</p>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<div class="fab" onclick="location.href='capture.html'">
+  <i class="fa-solid fa-plus text-xl"></i>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar-blur fixed bottom-0 left-0 right-0 z-40" style="width: 375px;">
+  <div class="flex items-center justify-around py-2.5">
+    <div class="tab-item active">
+      <i class="fa-solid fa-stream text-lg"></i>
+      <span>时间线</span>
+    </div>
+    <div class="tab-item" onclick="location.href='calendar.html'">
+      <i class="fa-solid fa-calendar text-lg"></i>
+      <span>回顾</span>
+    </div>
+    <div class="tab-item" onclick="location.href='tag.html'">
+      <i class="fa-solid fa-diagram-project text-lg"></i>
+      <span>图谱</span>
+    </div>
+    <div class="tab-item" onclick="location.href='profile.html'">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span>我的</span>
+    </div>
+  </div>
+  <div style="height: 8px;"></div>
+</div>
+
+<div class="home-indicator"></div>
+</body>
+</html>

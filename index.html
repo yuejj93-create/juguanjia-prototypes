@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>剧管家原型归档 · 本地浏览</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --blue:#3B82F6; --bg:#F8FAFC; --card:#FFFFFF; --line:#E2E8F0; --text:#0F172A; --muted:#64748B; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+.wrap { max-width:1100px; margin:0 auto; padding:32px 20px 80px; }
+.hero { background:linear-gradient(135deg,#DBEAFE 0%,#EFF6FF 100%); border-radius:24px; padding:32px; margin-bottom:32px; }
+.hero h1 { margin:0 0 8px; font-size:28px; }
+.hero p { margin:0; color:var(--muted); }
+h2 { margin:32px 0 16px; font-size:18px; display:flex; align-items:center; gap:8px; }
+h2 .count { background:var(--blue); color:white; font-size:12px; padding:2px 10px; border-radius:99px; font-weight:500; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; transition:.15s; }
+.card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(59,130,246,.12); border-color:var(--blue); }
+.card a { display:block; text-decoration:none; color:inherit; }
+.thumb { aspect-ratio:9/16; background:#F1F5F9 center/cover no-repeat; }
+.thumb-html { display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#EFF6FF,#DBEAFE); color:var(--blue); font-size:36px; font-weight:600; }
+.body { padding:10px 12px 12px; }
+.title { font-size:13px; font-weight:500; margin:0 0 4px; word-break:break-word; }
+.path { font-size:11px; color:var(--muted); word-break:break-all; line-height:1.4; max-height:3em; overflow:hidden; }
+.src { font-size:10px; color:#94A3B8; margin-top:4px; }
+.toolbar { position:sticky; top:0; background:rgba(248,250,252,.92); backdrop-filter:blur(8px); padding:14px 0; margin:-32px -20px 24px; padding-left:20px; padding-right:20px; border-bottom:1px solid var(--line); z-index:10; display:flex; gap:10px; align-items:center; }
+.toolbar input { flex:1; padding:8px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; outline:none; }
+.toolbar input:focus { border-color:var(--blue); }
+.toolbar button { padding:8px 14px; border:none; background:var(--blue); color:white; border-radius:8px; font-size:13px; cursor:pointer; }
+.alert { background:#FEF3C7; border:1px solid #FCD34D; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:#78350F; }
+.alert code { background:rgba(0,0,0,.06); padding:1px 6px; border-radius:4px; font-family:ui-monospace,monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+  <h1>剧管家原型归档 · 本地浏览</h1>
+  <p>过往 4 个 session 的所有原型(HTML + 截图)。本压缩包解压后可直接访问。</p>
+</div>
+<div class="alert">
+  <strong>本地访问提示：</strong>直接双击 <code>index.html</code> 在大多数浏览器可用,但部分浏览器(如 Chrome)对 <code>file://</code> 协议有限制。推荐在解压目录起一个简单静态服务:
+  <code>python3 -m http.server 8080</code> → 浏览器打开 <code>http://localhost:8080</code>
+</div>
+<div class="toolbar"><input id="q" placeholder="搜索文件名或session… (支持空格分割多关键词)"><button onclick="document.getElementById('q').value='';doFilter()">清空</button></div>
+<h2>HTML 原型页面 <span class='count'>23</span></h2><div class='grid'>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages edit">
+  <a href="html/27ee11c6409c__prototype_pages_edit.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages edit</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_edit.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages onboarding">
+  <a href="html/27ee11c6409c__prototype_pages_onboarding.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages onboarding</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_onboarding.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages detail">
+  <a href="html/27ee11c6409c__prototype_pages_detail.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages detail</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_detail.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="7ef6c64e 7ef6c64e2b36  venue-library">
+  <a href="html/7ef6c64e2b36__venue-library.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">7ef6c64e2b36  venue-library</div>
+      <div class="path">html/7ef6c64e2b36__venue-library.html</div>
+      <div class="src">session 7ef6c64e · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages search">
+  <a href="html/27ee11c6409c__prototype_pages_search.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages search</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_search.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype mini-app">
+  <a href="html/85489b6253a9__prototype_mini-app.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype mini-app</div>
+      <div class="path">html/85489b6253a9__prototype_mini-app.html</div>
+      <div class="src">session 85489b62 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages tag-detail">
+  <a href="html/27ee11c6409c__prototype_pages_tag-detail.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages tag-detail</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_tag-detail.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype index">
+  <a href="html/85489b6253a9__prototype_index.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype index</div>
+      <div class="path">html/85489b6253a9__prototype_index.html</div>
+      <div class="src">session 85489b62 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype pages actor-detail">
+  <a href="html/85489b6253a9__prototype_pages_actor-detail.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype pages actor-detail</div>
+      <div class="path">html/85489b6253a9__prototype_pages_actor-detail.html</div>
+      <div class="src">session 85489b62 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages empty">
+  <a href="html/27ee11c6409c__prototype_pages_empty.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages empty</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_empty.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages profile">
+  <a href="html/27ee11c6409c__prototype_pages_profile.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages profile</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_profile.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype pages actor-detail">
+  <a href="html/94c9e28f8908__prototype_pages_actor-detail.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype pages actor-detail</div>
+      <div class="path">html/94c9e28f8908__prototype_pages_actor-detail.html</div>
+      <div class="src">session 94c9e28f · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype pages compare">
+  <a href="html/94c9e28f8908__prototype_pages_compare.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype pages compare</div>
+      <div class="path">html/94c9e28f8908__prototype_pages_compare.html</div>
+      <div class="src">session 94c9e28f · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype index">
+  <a href="html/27ee11c6409c__prototype_index.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype index</div>
+      <div class="path">html/27ee11c6409c__prototype_index.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype index">
+  <a href="html/94c9e28f8908__prototype_index.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype index</div>
+      <div class="path">html/94c9e28f8908__prototype_index.html</div>
+      <div class="src">session 94c9e28f · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages home">
+  <a href="html/27ee11c6409c__prototype_pages_home.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages home</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_home.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype landing">
+  <a href="html/94c9e28f8908__prototype_landing.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype landing</div>
+      <div class="path">html/94c9e28f8908__prototype_landing.html</div>
+      <div class="src">session 94c9e28f · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype pages compare">
+  <a href="html/85489b6253a9__prototype_pages_compare.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype pages compare</div>
+      <div class="path">html/85489b6253a9__prototype_pages_compare.html</div>
+      <div class="src">session 85489b62 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype landing">
+  <a href="html/85489b6253a9__prototype_landing.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype landing</div>
+      <div class="path">html/85489b6253a9__prototype_landing.html</div>
+      <div class="src">session 85489b62 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages capture">
+  <a href="html/27ee11c6409c__prototype_pages_capture.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages capture</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_capture.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages tag">
+  <a href="html/27ee11c6409c__prototype_pages_tag.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages tag</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_tag.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="27ee11c6 27ee11c6409c  prototype pages calendar">
+  <a href="html/27ee11c6409c__prototype_pages_calendar.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">27ee11c6409c  prototype pages calendar</div>
+      <div class="path">html/27ee11c6409c__prototype_pages_calendar.html</div>
+      <div class="src">session 27ee11c6 · HTML</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype contract-admin">
+  <a href="html/85489b6253a9__prototype_contract-admin.html" target="_blank">
+    <div class="thumb thumb-html">{ }</div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype contract-admin</div>
+      <div class="path">html/85489b6253a9__prototype_contract-admin.html</div>
+      <div class="src">session 85489b62 · HTML</div>
+    </div>
+  </a>
+</div>
+</div>
+<h2>截图 <span class='count'>57</span></h2><div class='grid'>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots landing-03-data-api">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_landing-03-data-api.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_landing-03-data-api.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots landing-03-data-api</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_landing-03-data-api.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-detail-schedule">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-detail-schedule.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-detail-schedule.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-detail-schedule</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-detail-schedule.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v10-contract-admin-full">
+  <a href="screenshots/85489b6253a9__screenshots_v10-contract-admin-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v10-contract-admin-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v10-contract-admin-full</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v10-contract-admin-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-card-hover-v3">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-v3.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-v3.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-card-hover-v3</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-v3.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots snap-list-view">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_snap-list-view.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_snap-list-view.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots snap-list-view</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_snap-list-view.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v3-behance-hover-single">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v3-behance-hover-single.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v3-behance-hover-single.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v3-behance-hover-single</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v3-behance-hover-single.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v11-landing-full">
+  <a href="screenshots/85489b6253a9__screenshots_v11-landing-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v11-landing-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v11-landing-full</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v11-landing-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots landing-03-data-api">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_landing-03-data-api.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_landing-03-data-api.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots landing-03-data-api</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_landing-03-data-api.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-list-full">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-list-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-list-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-list-full</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-list-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots 03-actor-detail">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_03-actor-detail.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_03-actor-detail.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots 03-actor-detail</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_03-actor-detail.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots 04-compare">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_04-compare.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_04-compare.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots 04-compare</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_04-compare.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots 01-list-viewport">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_01-list-viewport.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_01-list-viewport.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots 01-list-viewport</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_01-list-viewport.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v4-default-fixed">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v4-default-fixed.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v4-default-fixed.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v4-default-fixed</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v4-default-fixed.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots 03-actor-detail">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_03-actor-detail.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_03-actor-detail.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots 03-actor-detail</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_03-actor-detail.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v13-landing-recovered">
+  <a href="screenshots/85489b6253a9__screenshots_v13-landing-recovered.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v13-landing-recovered.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v13-landing-recovered</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v13-landing-recovered.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots 02-list-fullpage">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_02-list-fullpage.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_02-list-fullpage.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots 02-list-fullpage</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_02-list-fullpage.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots 05-list-hover">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_05-list-hover.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_05-list-hover.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots 05-list-hover</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_05-list-hover.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v11-miniapp-hero">
+  <a href="screenshots/85489b6253a9__screenshots_v11-miniapp-hero.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v11-miniapp-hero.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v11-miniapp-hero</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v11-miniapp-hero.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-detail-basic">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-detail-basic.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-detail-basic.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-detail-basic</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-detail-basic.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-detail-schedule">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-detail-schedule.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-detail-schedule.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-detail-schedule</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-detail-schedule.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots snap-logs-tab">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_snap-logs-tab.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_snap-logs-tab.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots snap-logs-tab</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_snap-logs-tab.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v11-miniapp-full">
+  <a href="screenshots/85489b6253a9__screenshots_v11-miniapp-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v11-miniapp-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v11-miniapp-full</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v11-miniapp-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v4-hover-centered">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v4-hover-centered.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v4-hover-centered.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v4-hover-centered</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v4-hover-centered.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-detail-basic">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-detail-basic.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-detail-basic.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-detail-basic</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-detail-basic.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots landing-02-snapshots">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_landing-02-snapshots.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_landing-02-snapshots.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots landing-02-snapshots</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_landing-02-snapshots.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots landing-01-hero">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_landing-01-hero.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_landing-01-hero.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots landing-01-hero</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_landing-01-hero.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots landing-04-full">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_landing-04-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_landing-04-full.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots landing-04-full</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_landing-04-full.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-card-hover-final">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-final.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-final.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-card-hover-final</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-final.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-detail-portfolio">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-detail-portfolio.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-detail-portfolio.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-detail-portfolio</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-detail-portfolio.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots snap-logs-tab">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_snap-logs-tab.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_snap-logs-tab.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots snap-logs-tab</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_snap-logs-tab.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots landing-04-full">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_landing-04-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_landing-04-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots landing-04-full</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_landing-04-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v13-index-recovered">
+  <a href="screenshots/85489b6253a9__screenshots_v13-index-recovered.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v13-index-recovered.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v13-index-recovered</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v13-index-recovered.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-detail-projects">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-detail-projects.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-detail-projects.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-detail-projects</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-detail-projects.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots 04-compare">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_04-compare.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_04-compare.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots 04-compare</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_04-compare.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots snap-filter-drawer">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_snap-filter-drawer.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_snap-filter-drawer.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots snap-filter-drawer</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_snap-filter-drawer.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v4-hover-centered">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v4-hover-centered.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v4-hover-centered.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v4-hover-centered</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v4-hover-centered.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots landing-01-hero">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_landing-01-hero.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_landing-01-hero.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots landing-01-hero</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_landing-01-hero.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v3-behance-hover-multi">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v3-behance-hover-multi.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v3-behance-hover-multi.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v3-behance-hover-multi</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v3-behance-hover-multi.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots 01-list-viewport">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_01-list-viewport.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_01-list-viewport.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots 01-list-viewport</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_01-list-viewport.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v11-contract-admin-full">
+  <a href="screenshots/85489b6253a9__screenshots_v11-contract-admin-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v11-contract-admin-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v11-contract-admin-full</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v11-contract-admin-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots snap-list-view">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_snap-list-view.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_snap-list-view.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots snap-list-view</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_snap-list-view.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-card-hover-compact">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-compact.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-compact.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-card-hover-compact</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-compact.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots landing-02-snapshots">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_landing-02-snapshots.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_landing-02-snapshots.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots landing-02-snapshots</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_landing-02-snapshots.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-card-hover-v3">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-v3.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-v3.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-card-hover-v3</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-card-hover-v3.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-detail-portfolio">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-detail-portfolio.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-detail-portfolio.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-detail-portfolio</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-detail-portfolio.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots 05-list-hover">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_05-list-hover.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_05-list-hover.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots 05-list-hover</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_05-list-hover.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-card-hover-final">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-final.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-final.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-card-hover-final</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-final.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v12-landing-full">
+  <a href="screenshots/85489b6253a9__screenshots_v12-landing-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v12-landing-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v12-landing-full</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v12-landing-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  screenshots v12-contract-admin-full">
+  <a href="screenshots/85489b6253a9__screenshots_v12-contract-admin-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__screenshots_v12-contract-admin-full.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  screenshots v12-contract-admin-full</div>
+      <div class="path">screenshots/85489b6253a9__screenshots_v12-contract-admin-full.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v3-behance-hover-multi">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v3-behance-hover-multi.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v3-behance-hover-multi.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v3-behance-hover-multi</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v3-behance-hover-multi.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v3-behance-hover-single">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v3-behance-hover-single.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v3-behance-hover-single.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v3-behance-hover-single</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v3-behance-hover-single.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-list-full">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-list-full.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-list-full.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-list-full</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-list-full.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v4-default-fixed">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v4-default-fixed.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v4-default-fixed.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v4-default-fixed</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v4-default-fixed.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots v2-detail-projects">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_v2-detail-projects.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_v2-detail-projects.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots v2-detail-projects</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_v2-detail-projects.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots v2-card-hover-compact">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-compact.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-compact.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots v2-card-hover-compact</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_v2-card-hover-compact.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="85489b62 85489b6253a9  prototype screenshots snap-filter-drawer">
+  <a href="screenshots/85489b6253a9__prototype_screenshots_snap-filter-drawer.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/85489b6253a9__prototype_screenshots_snap-filter-drawer.png')"></div>
+    <div class="body">
+      <div class="title">85489b6253a9  prototype screenshots snap-filter-drawer</div>
+      <div class="path">screenshots/85489b6253a9__prototype_screenshots_snap-filter-drawer.png</div>
+      <div class="src">session 85489b62 · PNG</div>
+    </div>
+  </a>
+</div>
+<div class="card" data-tags="94c9e28f 94c9e28f8908  prototype screenshots 02-list-fullpage">
+  <a href="screenshots/94c9e28f8908__prototype_screenshots_02-list-fullpage.png" target="_blank">
+    <div class="thumb" style="background-image:url('screenshots/94c9e28f8908__prototype_screenshots_02-list-fullpage.png')"></div>
+    <div class="body">
+      <div class="title">94c9e28f8908  prototype screenshots 02-list-fullpage</div>
+      <div class="path">screenshots/94c9e28f8908__prototype_screenshots_02-list-fullpage.png</div>
+      <div class="src">session 94c9e28f · PNG</div>
+    </div>
+  </a>
+</div>
+</div>
+<script>
+function doFilter(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const tokens = q.split(/\s+/).filter(Boolean);
+  document.querySelectorAll('.card').forEach(c => {
+    if (tokens.length === 0) { c.style.display=''; return; }
+    const tags = (c.dataset.tags||'').toLowerCase();
+    const hit = tokens.every(t => tags.includes(t));
+    c.style.display = hit ? '' : 'none';
+  });
+}
+document.getElementById('q').addEventListener('input', doFilter);
+</script>
+</div></body></html>

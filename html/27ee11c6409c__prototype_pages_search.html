@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 搜索</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC', 'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #F5F2EC; margin: 0; width: 375px; min-height: 812px; }
+  .status-bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .nav-blur { background: rgba(245,242,236,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(26,26,26,0.04); }
+  .tab-bar-blur { background: rgba(250,248,243,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(26,26,26,0.06); }
+  .tab-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #9B9B9B; font-size: 10px; cursor: pointer; padding: 6px 0; }
+  .tab-item.active { color: #1A1A1A; }
+  .tab-item.active i { color: #FF6B47; }
+  .fab { position: fixed; bottom: 92px; right: 20px; width: 60px; height: 60px; border-radius: 20px; background: #FF6B47; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50; box-shadow: 0 12px 32px rgba(255,107,71,0.4); }
+  .search-bar { background: white; border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(26,26,26,0.04); }
+  .search-input { flex: 1; border: none; outline: none; background: transparent; font-size: 15px; color: #1A1A1A; font-family: inherit; }
+  .search-input::placeholder { color: #9B9B9B; }
+  .filter-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; background: white; color: #1A1A1A; border: 1px solid #E8E4DC; }
+  .filter-chip.active { background: #1A1A1A; color: #FAF8F3; border-color: #1A1A1A; }
+  .result-card { background: white; border-radius: 16px; padding: 14px; cursor: pointer; transition: all 0.2s; }
+  .result-card:active { transform: scale(0.98); }
+  .highlight { background: rgba(255,107,71,0.18); color: #E5563A; padding: 0 2px; border-radius: 3px; }
+  .suggestion-chip { background: #E8E4DC; color: #1A1A1A; padding: 6px 12px; border-radius: 14px; font-size: 12px; cursor: pointer; }
+  .history-chip { background: white; color: #1A1A1A; padding: 6px 12px; border-radius: 14px; font-size: 12px; cursor: pointer; border: 1px solid #E8E4DC; display: inline-flex; align-items: center; gap: 5px; }
+  .history-chip i { color: #9B9B9B; font-size: 10px; }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<div class="nav-blur sticky top-0 z-40">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[12px]"></i><i class="fa-solid fa-wifi text-[12px]"></i><i class="fa-solid fa-battery-full text-[14px]"></i></span>
+  </div>
+  <div class="px-4 pt-1 pb-3 flex items-center gap-3">
+    <div class="search-bar flex-1">
+      <i class="fa-solid fa-magnifying-glass text-ink-3 text-sm"></i>
+      <input class="search-input" placeholder="搜索灵感、标签、链接..." value="设计">
+      <button class="text-ink-3 text-xs"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <button class="text-ink text-sm font-semibold" onclick="location.href='home.html'">取消</button>
+  </div>
+</div>
+
+<div class="px-5 pt-3 pb-32">
+
+  <!-- Filter chips -->
+  <div class="flex items-center gap-2 mb-5 overflow-x-auto pb-1">
+    <div class="filter-chip active">全部 · 23</div>
+    <div class="filter-chip"><i class="fa-solid fa-pen text-[9px]"></i> 文字</div>
+    <div class="filter-chip"><i class="fa-solid fa-image text-[9px]"></i> 图片</div>
+    <div class="filter-chip"><i class="fa-solid fa-link text-[9px]"></i> 链接</div>
+    <div class="filter-chip"><i class="fa-solid fa-microphone text-[9px]"></i> 语音</div>
+    <div class="filter-chip"><i class="fa-solid fa-tag text-[9px]"></i> 标签</div>
+  </div>
+
+  <!-- AI summary -->
+  <div class="rounded-2xl p-4 mb-5" style="background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%); color: white;">
+    <div class="flex items-center gap-2 mb-2">
+      <i class="fa-solid fa-sparkles text-brand text-xs"></i>
+      <span class="text-[10px] text-brand font-semibold tracking-widest">AI 搜索总结</span>
+    </div>
+    <p class="text-[12px] leading-relaxed" style="color: rgba(255,255,255,0.8); line-height: 1.7;">找到 <span class="text-brand font-semibold">23 条</span> 与"设计"相关的灵感。其中"<span class="text-brand font-semibold">克制</span>"和"<span class="text-brand font-semibold">配色</span>"是被反复提及的关键词。</p>
+  </div>
+
+  <!-- Results list -->
+  <div class="flex items-center justify-between mb-3 px-1">
+    <h3 class="text-[14px] font-bold text-ink">23 条结果</h3>
+    <button class="text-[10px] text-ink-3 flex items-center gap-1">
+      相关度排序 <i class="fa-solid fa-chevron-down text-[8px]"></i>
+    </button>
+  </div>
+
+  <div class="space-y-3">
+
+    <div class="result-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);" onclick="location.href='detail.html'">
+      <p class="text-[14px] text-ink leading-relaxed mb-2">"设计的本质是<span class="highlight">减少不必要</span>的解释。"</p>
+      <p class="text-[11px] text-ink-2 mb-2.5">—— Dieter Rams，被引用了无数次的那句</p>
+      <div class="flex items-center justify-between">
+        <div class="flex gap-1.5">
+          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#设计</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#金句</span>
+        </div>
+        <span class="text-[10px] text-ink-3">今天</span>
+      </div>
+    </div>
+
+    <div class="result-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);" onclick="location.href='detail.html'">
+      <div class="flex gap-3">
+        <div class="w-14 h-14 rounded-lg bg-cover bg-center flex-shrink-0" style="background-image: url('https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=200&q=80');"></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] text-ink font-semibold leading-snug mb-1.5">第一次看《布达佩斯大饭店》的<span class="highlight">配色</span>，那种粉色调让人想哭</p>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #FFE8D4; color: #E5563A;">#设计</span>
+            <span class="text-[10px] text-ink-3">今天</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);" onclick="location.href='detail.html'">
+      <p class="text-[13px] text-ink leading-relaxed mb-2.5">好<span class="highlight">设计</span>的三个标准：诚实、<span class="highlight">克制</span>、留白。诚实是核心，<span class="highlight">克制</span>是表达，留白是态度。</p>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#设计</span>
+        <span class="text-[10px] text-ink-3">昨天</span>
+      </div>
+    </div>
+
+    <div class="result-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);" onclick="location.href='detail.html'">
+      <p class="text-[13px] text-ink leading-relaxed mb-2.5">为什么 Apple 的产品页总是只有一句话 + 一张大图？因为它相信用户能感受到，不需要被说服。这种<span class="highlight">克制</span>的力量。</p>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#设计</span>
+        <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#产品</span>
+        <span class="text-[10px] text-ink-3">6 月 25 日</span>
+      </div>
+    </div>
+
+    <div class="result-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);" onclick="location.href='detail.html'">
+      <div class="flex gap-3">
+        <div class="w-14 h-14 rounded-lg bg-cover bg-center flex-shrink-0" style="background-image: url('https://images.unsplash.com/photo-1481349518771-20055b2a7b24?auto=format&fit=crop&w=200&q=80');"></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] text-ink font-semibold leading-snug mb-1.5 line-clamp-2">Linear 的产品哲学：构建工具的<span class="highlight">克制</span>美学</p>
+          <p class="text-[11px] text-ink-2 line-clamp-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">他们相信好的工具应该消失在你面前...</p>
+          <div class="flex items-center gap-1.5 mt-1.5">
+            <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#产品</span>
+            <span class="text-[10px] text-ink-3">今天</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-card" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);" onclick="location.href='detail.html'">
+      <div class="flex items-center gap-2.5 mb-2">
+        <i class="fa-solid fa-microphone text-brand text-xs"></i>
+        <span class="text-[10px] text-ink-2">语音 · 1 分 12 秒</span>
+      </div>
+      <p class="text-[13px] text-ink leading-relaxed" style="font-style: italic;">"原研哉的'空'不是没有，是让最重要的东西被看见。这其实是<span class="highlight">设计</span>的哲学..."</p>
+      <div class="flex items-center gap-1.5 mt-2">
+        <span class="text-[10px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#设计</span>
+        <span class="text-[10px] text-ink-3">6 月 28 日</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Search history & suggestions -->
+  <div class="mt-8 space-y-6">
+    <div>
+      <h3 class="text-[12px] font-semibold text-ink-3 tracking-wider mb-3 px-1">最近搜索</h3>
+      <div class="flex flex-wrap gap-2">
+        <span class="history-chip">克制 <i class="fa-solid fa-xmark"></i></span>
+        <span class="history-chip">摄影 <i class="fa-solid fa-xmark"></i></span>
+        <span class="history-chip">苹果 <i class="fa-solid fa-xmark"></i></span>
+        <span class="history-chip">电影配色 <i class="fa-solid fa-xmark"></i></span>
+        <span class="history-chip">金句 <i class="fa-solid fa-xmark"></i></span>
+      </div>
+    </div>
+    <div>
+      <h3 class="text-[12px] font-semibold text-ink-3 tracking-wider mb-3 px-1">可能想搜</h3>
+      <div class="flex flex-wrap gap-2">
+        <span class="suggestion-chip">设计 配色</span>
+        <span class="suggestion-chip">苹果官网</span>
+        <span class="suggestion-chip">原研哉</span>
+        <span class="suggestion-chip">Dieter Rams</span>
+        <span class="suggestion-chip">布达佩斯大饭店</span>
+        <span class="suggestion-chip">留白</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<div class="fab" onclick="location.href='capture.html'">
+  <i class="fa-solid fa-plus text-xl"></i>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar-blur fixed bottom-0 left-0 right-0 z-40" style="width: 375px;">
+  <div class="flex items-center justify-around py-2.5">
+    <div class="tab-item active" onclick="location.href='home.html'">
+      <i class="fa-solid fa-stream text-lg"></i>
+      <span>时间线</span>
+    </div>
+    <div class="tab-item" onclick="location.href='calendar.html'">
+      <i class="fa-solid fa-calendar text-lg"></i>
+      <span>回顾</span>
+    </div>
+    <div class="tab-item" onclick="location.href='tag.html'">
+      <i class="fa-solid fa-diagram-project text-lg"></i>
+      <span>图谱</span>
+    </div>
+    <div class="tab-item" onclick="location.href='profile.html'">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span>我的</span>
+    </div>
+  </div>
+  <div style="height: 8px;"></div>
+</div>
+
+<div class="home-indicator"></div>
+</body>
+</html>

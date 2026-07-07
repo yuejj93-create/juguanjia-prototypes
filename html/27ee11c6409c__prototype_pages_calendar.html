@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 回顾日历</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC', 'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #F5F2EC; margin: 0; width: 375px; min-height: 812px; }
+  .status-bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .nav-blur { background: rgba(245,242,236,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(26,26,26,0.04); }
+  .tab-bar-blur { background: rgba(250,248,243,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(26,26,26,0.06); }
+  .tab-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #9B9B9B; font-size: 10px; cursor: pointer; padding: 6px 0; }
+  .tab-item.active { color: #1A1A1A; }
+  .tab-item.active i { color: #FF6B47; }
+  .fab { position: fixed; bottom: 92px; right: 20px; width: 60px; height: 60px; border-radius: 20px; background: #FF6B47; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50; box-shadow: 0 12px 32px rgba(255,107,71,0.4); }
+  .day-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border-radius: 12px; transition: all 0.2s; position: relative; }
+  .day-cell:hover { background: rgba(26,26,26,0.04); }
+  .day-cell.has-inspiration { font-weight: 600; color: #1A1A1A; }
+  .day-cell.has-inspiration::after { content: ''; position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 50%; background: #FF6B47; }
+  .day-cell.selected { background: #1A1A1A; color: #FAF8F3; }
+  .day-cell.selected::after { background: #FFD4A3; }
+  .day-cell.today { background: #FFD4A3; color: #1A1A1A; font-weight: 700; }
+  .day-cell.other-month { color: #C8C0B5; }
+  .inspiration-mini { background: white; border-radius: 14px; padding: 12px; }
+  .heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .heatmap-cell { aspect-ratio: 1; border-radius: 3px; background: rgba(26,26,26,0.04); }
+  .heatmap-cell.l1 { background: #FFD4A3; }
+  .heatmap-cell.l2 { background: #FFB280; }
+  .heatmap-cell.l3 { background: #FF8B5E; }
+  .heatmap-cell.l4 { background: #FF6B47; }
+  .stat-card { background: white; border-radius: 16px; padding: 16px; }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<div class="nav-blur sticky top-0 z-40">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[12px]"></i><i class="fa-solid fa-wifi text-[12px]"></i><i class="fa-solid fa-battery-full text-[14px]"></i></span>
+  </div>
+  <div class="px-5 pt-1 pb-3 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-ink" style="letter-spacing: -0.02em;">回顾</h1>
+    <button class="w-9 h-9 rounded-full bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+      <i class="fa-solid fa-chart-column text-ink text-sm"></i>
+    </button>
+  </div>
+</div>
+
+<div class="px-5 pt-4 pb-32">
+
+  <!-- Stats overview -->
+  <div class="grid grid-cols-3 gap-2.5 mb-5">
+    <div class="stat-card text-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+      <p class="text-[24px] font-bold text-ink" style="font-feature-settings: 'tnum';">23</p>
+      <p class="text-[10px] text-ink-3 mt-0.5">本月灵感</p>
+    </div>
+    <div class="stat-card text-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+      <p class="text-[24px] font-bold text-brand" style="font-feature-settings: 'tnum';">7</p>
+      <p class="text-[10px] text-ink-3 mt-0.5">连续天数</p>
+    </div>
+    <div class="stat-card text-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+      <p class="text-[24px] font-bold text-ink" style="font-feature-settings: 'tnum';">14</p>
+      <p class="text-[10px] text-ink-3 mt-0.5">活跃主题</p>
+    </div>
+  </div>
+
+  <!-- Calendar card -->
+  <div class="bg-white rounded-3xl p-5 mb-5" style="box-shadow: 0 4px 16px rgba(26,26,26,0.06);">
+    <div class="flex items-center justify-between mb-5">
+      <button class="w-8 h-8 rounded-full hover:bg-paper flex items-center justify-center">
+        <i class="fa-solid fa-chevron-left text-ink-2 text-xs"></i>
+      </button>
+      <h2 class="text-base font-bold text-ink">2026 年 7 月</h2>
+      <button class="w-8 h-8 rounded-full hover:bg-paper flex items-center justify-center">
+        <i class="fa-solid fa-chevron-right text-ink-2 text-xs"></i>
+      </button>
+    </div>
+
+    <!-- Weekday header -->
+    <div class="grid grid-cols-7 mb-2">
+      <div class="text-center text-[10px] text-ink-3 font-semibold">日</div>
+      <div class="text-center text-[10px] text-ink-3 font-semibold">一</div>
+      <div class="text-center text-[10px] text-ink-3 font-semibold">二</div>
+      <div class="text-center text-[10px] text-ink-3 font-semibold">三</div>
+      <div class="text-center text-[10px] text-ink-3 font-semibold">四</div>
+      <div class="text-center text-[10px] text-ink-3 font-semibold">五</div>
+      <div class="text-center text-[10px] text-ink-3 font-semibold">六</div>
+    </div>
+
+    <!-- Days -->
+    <div class="grid grid-cols-7 gap-1">
+      <div class="day-cell other-month"><span class="text-[13px]">28</span></div>
+      <div class="day-cell other-month"><span class="text-[13px]">29</span></div>
+      <div class="day-cell other-month"><span class="text-[13px]">30</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">1</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">2</span></div>
+      <div class="day-cell"><span class="text-[13px]">3</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">4</span></div>
+      <div class="day-cell"><span class="text-[13px]">5</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">6</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">7</span></div>
+      <div class="day-cell"><span class="text-[13px]">8</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">9</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">10</span></div>
+      <div class="day-cell"><span class="text-[13px]">11</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">12</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">13</span></div>
+      <div class="day-cell"><span class="text-[13px]">14</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">15</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">16</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">17</span></div>
+      <div class="day-cell"><span class="text-[13px]">18</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">19</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">20</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">21</span></div>
+      <div class="day-cell"><span class="text-[13px]">22</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">23</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">24</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">25</span></div>
+      <div class="day-cell"><span class="text-[13px]">26</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">27</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">28</span></div>
+      <div class="day-cell has-inspiration"><span class="text-[13px]">29</span></div>
+      <div class="day-cell"><span class="text-[13px]">30</span></div>
+      <div class="day-cell selected"><span class="text-[13px]">1</span></div>
+      <div class="day-cell other-month"><span class="text-[13px]">2</span></div>
+      <div class="day-cell other-month"><span class="text-[13px]">3</span></div>
+      <div class="day-cell other-month"><span class="text-[13px]">4</span></div>
+      <div class="day-cell other-month"><span class="text-[13px]">5</span></div>
+    </div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="bg-white rounded-3xl p-5 mb-5" style="box-shadow: 0 4px 16px rgba(26,26,26,0.06);">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 class="text-[14px] font-bold text-ink">灵感热力图</h3>
+        <p class="text-[10px] text-ink-3 mt-0.5">过去 12 周</p>
+      </div>
+      <div class="flex items-center gap-1">
+        <span class="text-[9px] text-ink-3">少</span>
+        <div class="w-2.5 h-2.5 rounded-sm" style="background: rgba(26,26,26,0.04);"></div>
+        <div class="w-2.5 h-2.5 rounded-sm" style="background: #FFD4A3;"></div>
+        <div class="w-2.5 h-2.5 rounded-sm" style="background: #FFB280;"></div>
+        <div class="w-2.5 h-2.5 rounded-sm" style="background: #FF8B5E;"></div>
+        <div class="w-2.5 h-2.5 rounded-sm" style="background: #FF6B47;"></div>
+        <span class="text-[9px] text-ink-3">多</span>
+      </div>
+    </div>
+    <div class="heatmap" id="heatmap"></div>
+  </div>
+
+  <!-- Selected day list -->
+  <div class="flex items-center justify-between mb-3 px-1">
+    <h3 class="text-[14px] font-bold text-ink">7 月 1 日 · 3 条灵感</h3>
+    <button class="text-[11px] text-brand font-semibold">按主题分组</button>
+  </div>
+
+  <div class="space-y-2.5">
+    <div class="inspiration-mini" onclick="location.href='detail.html'">
+      <div class="flex gap-3">
+        <div class="w-12 h-12 rounded-lg bg-cover bg-center flex-shrink-0" style="background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=200&q=80');"></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[12px] text-ink leading-relaxed line-clamp-2">光穿过百叶窗打在旧木桌上的颗粒感</p>
+          <div class="flex items-center gap-1.5 mt-1.5">
+            <span class="text-[9px] px-1.5 py-0.5 rounded" style="background: #FFE8D4; color: #E5563A;">#摄影</span>
+            <span class="text-[9px] text-ink-3">14:32</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inspiration-mini" onclick="location.href='detail.html'">
+      <p class="text-[12px] text-ink leading-relaxed mb-2">"设计的本质是减少不必要的解释。"</p>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[9px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#设计</span>
+        <span class="text-[9px] text-ink-3">11:08</span>
+      </div>
+    </div>
+
+    <div class="inspiration-mini" onclick="location.href='detail.html'">
+      <div class="flex gap-3">
+        <div class="flex-1 min-w-0">
+          <p class="text-[12px] text-ink font-semibold leading-snug mb-1">Linear 的产品哲学：构建工具的克制美学</p>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9px] px-1.5 py-0.5 rounded" style="background: #E8E4DC; color: #1A1A1A;">#产品</span>
+            <span class="text-[9px] text-ink-3">09:45</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB -->
+<div class="fab" onclick="location.href='capture.html'">
+  <i class="fa-solid fa-plus text-xl"></i>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar-blur fixed bottom-0 left-0 right-0 z-40" style="width: 375px;">
+  <div class="flex items-center justify-around py-2.5">
+    <div class="tab-item" onclick="location.href='home.html'">
+      <i class="fa-solid fa-stream text-lg"></i>
+      <span>时间线</span>
+    </div>
+    <div class="tab-item active">
+      <i class="fa-solid fa-calendar text-lg"></i>
+      <span>回顾</span>
+    </div>
+    <div class="tab-item" onclick="location.href='tag.html'">
+      <i class="fa-solid fa-diagram-project text-lg"></i>
+      <span>图谱</span>
+    </div>
+    <div class="tab-item" onclick="location.href='profile.html'">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span>我的</span>
+    </div>
+  </div>
+  <div style="height: 8px;"></div>
+</div>
+
+<div class="home-indicator"></div>
+
+<script>
+// Generate heatmap (12 weeks * 7 days)
+const heat = document.getElementById('heatmap');
+const levels = [0,0,0,1,0,2,1,0,0,1,3,2,0,1,2,4,1,0,2,3,1,0,1,2,2,0,3,4,2,1,0,1,2,0,3,2,1,0,2,1,3,0,1,2,1,0,0,2,1,0,3,2,1,4,2,1,0,1,0,0,2,3,1,0,1,2,1,3,0,0,1,2,0,1,3,2,0,1,0,0,2,1,3,0,1,0];
+levels.forEach(l => {
+  const c = document.createElement('div');
+  c.className = 'heatmap-cell' + (l > 0 ? ' l' + l : '');
+  heat.appendChild(c);
+});
+</script>
+</body>
+</html>

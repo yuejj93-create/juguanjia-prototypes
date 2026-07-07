@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 快速捕捉</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC', 'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: rgba(0,0,0,0.45); margin: 0; width: 375px; min-height: 812px; backdrop-filter: blur(6px); }
+  .sheet { background: #FAF8F3; border-radius: 32px 32px 0 0; box-shadow: 0 -20px 40px rgba(0,0,0,0.2); }
+  .grabber { width: 40px; height: 5px; background: rgba(26,26,26,0.15); border-radius: 3px; margin: 0 auto; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .type-card { background: white; border-radius: 18px; padding: 18px 16px; text-align: center; transition: all 0.2s; cursor: pointer; }
+  .type-card:active { transform: scale(0.96); }
+  .type-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+  .input-card { background: white; border-radius: 20px; padding: 16px; min-height: 140px; }
+  .ai-chip { background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%); color: white; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+  .tag-removable { background: #E8E4DC; color: #1A1A1A; font-size: 11px; padding: 5px 10px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px; }
+  .tag-removable i { font-size: 9px; cursor: pointer; }
+  .btn-primary { background: #FF6B47; color: white; border-radius: 14px; padding: 14px 20px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border: none; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary { background: #F5F2EC; color: #1A1A1A; border-radius: 14px; padding: 14px 20px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border: none; }
+  .type-row { display: none; }
+  .type-row.active { display: block; animation: fadeUp 0.3s; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- Backdrop hint -->
+<div class="absolute top-0 left-0 right-0 h-72"></div>
+
+<!-- Bottom Sheet -->
+<div class="sheet fixed bottom-0 left-0 right-0 z-50" style="width: 375px;">
+  <div class="pt-3 pb-6">
+    <div class="grabber"></div>
+
+    <!-- Header -->
+    <div class="px-6 pt-4 pb-2 flex items-center justify-between">
+      <button class="text-ink-2 text-sm font-medium">取消</button>
+      <h2 class="text-base font-bold text-ink">捕捉灵感</h2>
+      <button class="text-brand text-sm font-semibold">保存</button>
+    </div>
+
+    <!-- Type selector -->
+    <div class="px-6 pt-2 pb-4">
+      <div class="grid grid-cols-4 gap-2.5">
+        <div class="type-card active" data-type="text" onclick="switchType('text')">
+          <div class="type-icon" style="background: #FFE8D4;"><i class="fa-solid fa-pen text-brand"></i></div>
+          <p class="text-[12px] font-semibold text-ink">文字</p>
+        </div>
+        <div class="type-card" data-type="image" onclick="switchType('image')">
+          <div class="type-icon" style="background: #E8E4DC;"><i class="fa-solid fa-image text-ink"></i></div>
+          <p class="text-[12px] font-semibold text-ink">图片</p>
+        </div>
+        <div class="type-card" data-type="link" onclick="switchType('link')">
+          <div class="type-icon" style="background: #E8E4DC;"><i class="fa-solid fa-link text-ink"></i></div>
+          <p class="text-[12px] font-semibold text-ink">链接</p>
+        </div>
+        <div class="type-card" data-type="voice" onclick="switchType('voice')">
+          <div class="type-icon" style="background: #E8E4DC;"><i class="fa-solid fa-microphone text-ink"></i></div>
+          <p class="text-[12px] font-semibold text-ink">语音</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEXT input -->
+    <div class="type-row active px-6" id="type-text">
+      <div class="input-card">
+        <textarea class="w-full text-[15px] text-ink leading-relaxed resize-none border-0 outline-none" rows="4" placeholder="记下此刻的想法..." autofocus>第一次看《布达佩斯大饭店》的配色，那种粉色调让人想哭，不是悲伤，是一种被保护过的温柔。</textarea>
+      </div>
+    </div>
+
+    <!-- IMAGE input -->
+    <div class="type-row px-6" id="type-image">
+      <div class="input-card !p-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div class="aspect-square rounded-xl bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80');">
+            <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-ink text-white text-[10px] flex items-center justify-center">×</div>
+          </div>
+          <div class="aspect-square rounded-xl bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=400&q=80');">
+            <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-ink text-white text-[10px] flex items-center justify-center">×</div>
+          </div>
+          <div class="aspect-square rounded-xl border-2 border-dashed flex flex-col items-center justify-center" style="border-color: rgba(26,26,26,0.15); color: #9B9B9B;">
+            <i class="fa-solid fa-plus text-base mb-1"></i>
+            <span class="text-[10px]">添加</span>
+          </div>
+        </div>
+        <textarea class="w-full mt-3 text-[14px] text-ink leading-relaxed resize-none border-0 outline-none" rows="2" placeholder="为这组图片写点什么..."></textarea>
+      </div>
+    </div>
+
+    <!-- LINK input -->
+    <div class="type-row px-6" id="type-link">
+      <div class="input-card !p-0 overflow-hidden">
+        <div class="flex">
+          <div class="w-24 h-24 bg-cover bg-center flex-shrink-0" style="background-image: url('https://images.unsplash.com/photo-1481349518771-20055b2a7b24?auto=format&fit=crop&w=400&q=80');"></div>
+          <div class="p-3.5 flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 mb-1.5">
+              <i class="fa-solid fa-link text-[9px] text-ink-3"></i>
+              <span class="text-[9px] text-ink-3 truncate">medium.com</span>
+            </div>
+            <p class="text-[13px] text-ink font-semibold leading-snug mb-1.5 line-clamp-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Linear 的产品哲学：构建工具的克制美学</p>
+            <p class="text-[11px] text-ink-2 line-clamp-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">他们相信好的工具应该消失在你面前...</p>
+          </div>
+        </div>
+        <textarea class="w-full p-3.5 text-[14px] text-ink leading-relaxed resize-none border-0 outline-none" rows="2" placeholder="为什么想保存它？..." style="border-top: 1px solid rgba(26,26,26,0.05);"></textarea>
+      </div>
+    </div>
+
+    <!-- VOICE input -->
+    <div class="type-row px-6" id="type-voice">
+      <div class="input-card flex flex-col items-center py-6">
+        <div class="relative mb-4">
+          <div class="w-20 h-20 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #FF6B47, #E5563A); box-shadow: 0 12px 32px rgba(255,107,71,0.3);">
+            <i class="fa-solid fa-microphone text-white text-2xl"></i>
+          </div>
+          <div class="absolute inset-0 rounded-full animate-ping" style="background: rgba(255,107,71,0.3);"></div>
+        </div>
+        <p class="text-[15px] font-semibold text-ink mb-1">正在录音</p>
+        <p class="text-[12px] text-ink-2 font-mono">00:38</p>
+        <div class="flex items-center gap-1 mt-4">
+          <div class="w-1 h-3 rounded-full bg-brand"></div>
+          <div class="w-1 h-5 rounded-full bg-brand"></div>
+          <div class="w-1 h-7 rounded-full bg-brand"></div>
+          <div class="w-1 h-4 rounded-full bg-brand"></div>
+          <div class="w-1 h-6 rounded-full bg-brand"></div>
+          <div class="w-1 h-8 rounded-full bg-brand"></div>
+          <div class="w-1 h-3 rounded-full bg-brand"></div>
+          <div class="w-1 h-5 rounded-full bg-brand"></div>
+          <div class="w-1 h-7 rounded-full bg-brand"></div>
+          <div class="w-1 h-4 rounded-full bg-brand"></div>
+        </div>
+        <div class="w-full mt-5 p-3 rounded-xl" style="background: #F5F2EC;">
+          <p class="text-[10px] text-ink-2 font-semibold mb-1.5">实时转文字</p>
+          <p class="text-[13px] text-ink leading-relaxed">"我突然想到一个故事开头——一个失忆的人..."</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI tags -->
+    <div class="px-6 pt-4">
+      <div class="ai-chip">
+        <i class="fa-solid fa-sparkles text-brand text-sm"></i>
+        <div class="flex-1">
+          <p class="text-[10px] tracking-wider" style="color: rgba(255,255,255,0.5);">AI 已识别</p>
+          <p class="text-[12px] font-semibold">检测到主题：电影 · 设计</p>
+        </div>
+        <i class="fa-solid fa-chevron-right text-[10px]" style="color: rgba(255,255,255,0.4);"></i>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mt-3">
+        <span class="tag-removable">#电影 <i class="fa-solid fa-xmark"></i></span>
+        <span class="tag-removable">#设计 <i class="fa-solid fa-xmark"></i></span>
+        <span class="tag-removable">#配色 <i class="fa-solid fa-xmark"></i></span>
+        <span class="tag-removable" style="background: #FFE8D4; color: #E5563A;"><i class="fa-solid fa-plus"></i> 添加</span>
+      </div>
+    </div>
+
+    <!-- Footer buttons -->
+    <div class="px-6 pt-5 flex gap-3">
+      <button class="btn-secondary flex-1">
+        <i class="fa-solid fa-clock-rotate-left text-xs"></i> 稍后整理
+      </button>
+      <button class="btn-primary flex-1">
+        <i class="fa-solid fa-check text-xs"></i> 保存
+      </button>
+    </div>
+
+    <div class="h-6"></div>
+  </div>
+</div>
+
+<div class="home-indicator"></div>
+
+<script>
+  function switchType(type) {
+    document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.type-card').forEach(c => {
+      c.querySelector('.type-icon').style.background = '#E8E4DC';
+      c.querySelector('i').style.color = '#1A1A1A';
+    });
+    const card = document.querySelector(`.type-card[data-type="${type}"]`);
+    card.classList.add('active');
+    card.querySelector('.type-icon').style.background = '#FFE8D4';
+    card.querySelector('i').style.color = '#FF6B47';
+    document.querySelectorAll('.type-row').forEach(r => r.classList.remove('active'));
+    document.getElementById('type-' + type).classList.add('active');
+  }
+</script>
+</body>
+</html>

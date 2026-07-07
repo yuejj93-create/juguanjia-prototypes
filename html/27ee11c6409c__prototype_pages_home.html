@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 时间线</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC', 'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #F5F2EC; margin: 0; width: 375px; min-height: 812px; }
+  .status-bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .nav-blur { background: rgba(245,242,236,0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(26,26,26,0.04); }
+  .tab-bar-blur { background: rgba(250,248,243,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid rgba(26,26,26,0.06); }
+  .tab-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #9B9B9B; font-size: 10px; cursor: pointer; transition: all 0.2s; padding: 6px 0; }
+  .tab-item.active { color: #1A1A1A; }
+  .tab-item.active i { color: #FF6B47; }
+  .inspiration-card { background: white; border-radius: 20px; overflow: hidden; transition: all 0.2s; cursor: pointer; }
+  .inspiration-card:active { transform: scale(0.98); }
+  .inspiration-card:hover { box-shadow: 0 12px 28px rgba(26,26,26,0.08); }
+  .tag { display: inline-block; font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 500; }
+  .fab { position: fixed; bottom: 92px; right: 20px; width: 60px; height: 60px; border-radius: 20px; background: #FF6B47; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50; box-shadow: 0 12px 32px rgba(255,107,71,0.4); transition: all 0.2s; }
+  .fab:hover { transform: translateY(-2px) rotate(8deg); }
+  .fab:active { transform: scale(0.92); }
+  .date-divider { display: flex; align-items: center; gap: 10px; margin: 24px 0 12px; }
+  .date-divider::before, .date-divider::after { content: ''; flex: 1; height: 1px; background: rgba(26,26,26,0.08); }
+  .ai-banner { background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%); border-radius: 20px; padding: 18px; color: white; position: relative; overflow: hidden; }
+  .ai-banner::after { content: ''; position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(255,107,71,0.4), transparent 60%); }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="nav-blur sticky top-0 z-40">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[12px]"></i><i class="fa-solid fa-wifi text-[12px]"></i><i class="fa-solid fa-battery-full text-[14px]"></i></span>
+  </div>
+  <div class="px-5 pt-1 pb-3 flex items-center justify-between">
+    <div>
+      <p class="text-[11px] text-ink-2 font-medium">下午好，林夕</p>
+      <h1 class="text-2xl font-bold text-ink" style="letter-spacing: -0.02em;">拾光</h1>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="w-9 h-9 rounded-full bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <i class="fa-solid fa-magnifying-glass text-ink text-sm"></i>
+      </button>
+      <button class="w-9 h-9 rounded-full bg-white flex items-center justify-center" style="box-shadow: 0 2px 8px rgba(26,26,26,0.04);">
+        <i class="fa-solid fa-chart-line text-ink text-sm"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Main scrollable content -->
+<div class="pb-32 px-5">
+
+  <!-- AI weekly banner -->
+  <div class="ai-banner mt-3">
+    <div class="relative z-10">
+      <div class="flex items-center gap-2 mb-2">
+        <i class="fa-solid fa-sparkles text-brand text-xs"></i>
+        <span class="text-[10px] text-brand font-semibold tracking-widest">本周灵感周报</span>
+      </div>
+      <p class="text-base font-semibold mb-1" style="line-height: 1.4;">你本周收集了 23 条灵感，<br>比上周多了 40%</p>
+      <p class="text-[12px]" style="color: rgba(255,255,255,0.6);">最关注的主题：#设计 · #摄影</p>
+      <button class="mt-3 text-[12px] text-brand font-semibold flex items-center gap-1.5">
+        查看完整周报 <i class="fa-solid fa-arrow-right text-[10px]"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Today divider -->
+  <div class="date-divider">
+    <span class="text-[11px] font-semibold text-ink-2 tracking-wider">今天 · 7 月 1 日</span>
+  </div>
+
+  <!-- Inspiration 1: image + text -->
+  <div class="inspiration-card mb-4" style="box-shadow: 0 2px 12px rgba(26,26,26,0.04);">
+    <div class="h-48 bg-cover bg-center relative" style="background-image: url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80');">
+      <div class="absolute top-3 right-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-full text-[10px] font-medium text-ink flex items-center gap-1">
+        <i class="fa-solid fa-image text-[9px]"></i> 图片
+      </div>
+    </div>
+    <div class="p-4">
+      <p class="text-[15px] text-ink leading-relaxed mb-3">光穿过百叶窗打在旧木桌上的颗粒感，那种时间的重量。</p>
+      <div class="flex items-center justify-between">
+        <div class="flex gap-1.5">
+          <span class="tag" style="background: #FFE8D4; color: #E5563A;">#摄影</span>
+          <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#日常</span>
+        </div>
+        <span class="text-[10px] text-ink-3">14:32</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspiration 2: text only -->
+  <div class="inspiration-card mb-4 p-4" style="box-shadow: 0 2px 12px rgba(26,26,26,0.04);">
+    <div class="flex items-start gap-2.5 mb-2">
+      <div class="w-1 self-stretch rounded-full" style="background: #FF6B47;"></div>
+      <div class="flex-1">
+        <p class="text-[15px] text-ink leading-relaxed">"设计的本质是减少不必要的解释。"</p>
+        <p class="text-[12px] text-ink-2 mt-1.5">—— Dieter Rams，被引用了无数次的那句</p>
+      </div>
+    </div>
+    <div class="flex items-center justify-between mt-3">
+      <div class="flex gap-1.5">
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#设计</span>
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#金句</span>
+      </div>
+      <span class="text-[10px] text-ink-3">11:08</span>
+    </div>
+  </div>
+
+  <!-- Inspiration 3: link -->
+  <div class="inspiration-card mb-4 overflow-hidden" style="box-shadow: 0 2px 12px rgba(26,26,26,0.04);">
+    <div class="flex">
+      <div class="w-24 h-24 bg-cover bg-center flex-shrink-0" style="background-image: url('https://images.unsplash.com/photo-1481349518771-20055b2a7b24?auto=format&fit=crop&w=400&q=80');"></div>
+      <div class="p-3.5 flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 mb-1.5">
+          <i class="fa-solid fa-link text-[9px] text-ink-3"></i>
+          <span class="text-[9px] text-ink-3 truncate">medium.com</span>
+        </div>
+        <p class="text-[13px] text-ink font-semibold leading-snug mb-1.5 line-clamp-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">Linear 的产品哲学：构建工具的克制美学</p>
+        <p class="text-[11px] text-ink-2 line-clamp-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">他们相信好的工具应该消失在你面前...</p>
+      </div>
+    </div>
+    <div class="px-3.5 pb-3.5 flex items-center justify-between">
+      <div class="flex gap-1.5">
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#产品</span>
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#科技</span>
+      </div>
+      <span class="text-[10px] text-ink-3">09:45</span>
+    </div>
+  </div>
+
+  <!-- Yesterday -->
+  <div class="date-divider">
+    <span class="text-[11px] font-semibold text-ink-2 tracking-wider">昨天 · 6 月 30 日</span>
+  </div>
+
+  <!-- Inspiration 4: voice -->
+  <div class="inspiration-card mb-4 p-4" style="box-shadow: 0 2px 12px rgba(26,26,26,0.04);">
+    <div class="flex items-center gap-2 mb-2.5">
+      <div class="w-7 h-7 rounded-full bg-brand-soft flex items-center justify-center">
+        <i class="fa-solid fa-microphone text-brand text-[11px]"></i>
+      </div>
+      <span class="text-[10px] text-ink-2">语音 · 38 秒</span>
+      <div class="flex-1 h-px" style="background: rgba(26,26,26,0.06);"></div>
+      <i class="fa-solid fa-play text-ink-2 text-[10px]"></i>
+    </div>
+    <p class="text-[14px] text-ink leading-relaxed" style="font-style: italic;">"我突然想到一个故事开头——一个失忆的人，醒来发现自己在一艘漂流的船上，但他不害怕，他只好奇。"</p>
+    <div class="flex items-center justify-between mt-3">
+      <div class="flex gap-1.5">
+        <span class="tag" style="background: #FFE8D4; color: #E5563A;">#写作</span>
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#故事</span>
+      </div>
+      <span class="text-[10px] text-ink-3">22:15</span>
+    </div>
+  </div>
+
+  <!-- Inspiration 5: image gallery -->
+  <div class="inspiration-card mb-4" style="box-shadow: 0 2px 12px rgba(26,26,26,0.04);">
+    <div class="grid grid-cols-3 gap-0.5 p-0.5">
+      <div class="aspect-square bg-cover bg-center rounded-l-[18px]" style="background-image: url('https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=400&q=80');"></div>
+      <div class="aspect-square bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1574169208507-84376144848b?auto=format&fit=crop&w=400&q=80');"></div>
+      <div class="aspect-square bg-cover bg-center rounded-r-[18px] relative" style="background-image: url('https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=80');">
+        <div class="absolute inset-0 bg-black/40 rounded-r-[18px] flex items-center justify-center text-white text-sm font-semibold">+5</div>
+      </div>
+    </div>
+    <div class="p-4">
+      <p class="text-[14px] text-ink leading-relaxed mb-3">京都 · 二年坂的清晨，光线和气味都慢了下来</p>
+      <div class="flex items-center justify-between">
+        <div class="flex gap-1.5">
+          <span class="tag" style="background: #FFE8D4; color: #E5563A;">#旅行</span>
+          <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#摄影</span>
+        </div>
+        <span class="text-[10px] text-ink-3">18:24</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspiration 6: text with note -->
+  <div class="inspiration-card mb-4 p-4" style="box-shadow: 0 2px 12px rgba(26,26,26,0.04);">
+    <p class="text-[15px] text-ink leading-relaxed mb-3">便利店的白炽灯，半夜买啤酒的男人，店员的微笑。这三个元素在深夜便利店构成了某种孤独的舞台剧。</p>
+    <div class="rounded-xl p-3" style="background: #F5F2EC;">
+      <p class="text-[10px] text-ink-2 font-semibold tracking-wider mb-1">我的补充</p>
+      <p class="text-[12px] text-ink-2 leading-relaxed">想起小津安二郎的电影，为什么日式场景总是有这种克制的情绪？</p>
+    </div>
+    <div class="flex items-center justify-between mt-3">
+      <div class="flex gap-1.5">
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#生活</span>
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#电影</span>
+      </div>
+      <span class="text-[10px] text-ink-3">16:02</span>
+    </div>
+  </div>
+
+  <!-- Earlier this week -->
+  <div class="date-divider">
+    <span class="text-[11px] font-semibold text-ink-2 tracking-wider">本周早些时候</span>
+  </div>
+
+  <div class="inspiration-card mb-4 p-4" style="box-shadow: 0 2px 12px rgba(26,26,26,0.04);">
+    <p class="text-[15px] text-ink leading-relaxed mb-3">关于副业：不要等到周末才做想做的事，要让工作日的缝隙也长出有意义的东西。</p>
+    <div class="flex items-center justify-between">
+      <div class="flex gap-1.5">
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#生活</span>
+        <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#反思</span>
+      </div>
+      <span class="text-[10px] text-ink-3">6/28</span>
+    </div>
+  </div>
+
+  <div class="text-center py-6">
+    <p class="text-[11px] text-ink-3">已加载全部</p>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<div class="fab" onclick="location.href='capture.html'">
+  <i class="fa-solid fa-plus text-xl"></i>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar-blur fixed bottom-0 left-0 right-0 z-40" style="width: 375px;">
+  <div class="flex items-center justify-around py-2.5">
+    <div class="tab-item active">
+      <i class="fa-solid fa-stream text-lg"></i>
+      <span>时间线</span>
+    </div>
+    <div class="tab-item" onclick="location.href='calendar.html'">
+      <i class="fa-solid fa-calendar text-lg"></i>
+      <span>回顾</span>
+    </div>
+    <div class="tab-item" onclick="location.href='tag.html'">
+      <i class="fa-solid fa-diagram-project text-lg"></i>
+      <span>图谱</span>
+    </div>
+    <div class="tab-item" onclick="location.href='profile.html'">
+      <i class="fa-solid fa-user text-lg"></i>
+      <span>我的</span>
+    </div>
+  </div>
+  <div style="height: 8px;"></div>
+</div>
+
+<div class="home-indicator"></div>
+</body>
+</html>

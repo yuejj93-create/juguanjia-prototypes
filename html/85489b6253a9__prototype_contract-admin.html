@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>剧管家 · 声明/协议管理 · Template Engine & Trigger · v1.0.0 原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { brand:'#F59E0B', ink:'#18181B', muted:'#71717A', faint:'#A1A1AA', line:'#E4E4E7', bg:'#FAFAF9', bg2:'#F4F4F5', ok:'#10B981', danger:'#EF4444', info:'#3B82F6', pink:'#EC4899', purple:'#7C3AED' },
+          fontFamily: {
+            sans: ['Inter','Noto Sans SC','-apple-system','system-ui','sans-serif'],
+            mono: ['JetBrains Mono','SF Mono','monospace'],
+          },
+          boxShadow: { soft:'0 1px 2px rgba(24,24,27,.04), 0 4px 12px rgba(24,24,27,.04)', pop:'0 4px 8px rgba(24,24,27,.06), 0 20px 40px rgba(24,24,27,.10)', card:'0 1px 2px rgba(24,24,27,.04), 0 8px 24px rgba(24,24,27,.06)' }
+        }
+      }
+    }
+  </script>
+  <style>
+    html,body { font-family:'Inter','Noto Sans SC',-apple-system,system-ui,sans-serif; background:#FAFAF9; color:#18181B; }
+    ::-webkit-scrollbar { width:10px; height:10px; }
+    ::-webkit-scrollbar-thumb { background:#E4E4E7; border-radius:999px; border:2px solid #FAFAF9; }
+    ::-webkit-scrollbar-thumb:hover { background:#A1A1AA; }
+    img { background:#F4F4F5; }
+    .hairline { box-shadow: inset 0 0 0 1px rgba(228,228,231,1); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+    .code-block { font-family:'JetBrains Mono','SF Mono',monospace; font-size:12px; line-height:1.7; }
+    .code-block .key { color:#7c3aed; }
+    .code-block .val { color:#059669; }
+    .code-block .com { color:#a1a1aa; font-style:italic; }
+    .code-block .str { color:#b45309; }
+    .code-block .num { color:#2563eb; }
+    .nav-link.active { background:#18181B; color:#fff; }
+    .nav-link.active i { color:#F59E0B; }
+    html { scroll-behavior: smooth; }
+
+    /* ===== 浏览器窗口框 ===== */
+    .browser-frame {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 30px 80px -20px rgba(24,24,27,.18), 0 10px 30px -10px rgba(24,24,27,.12);
+      overflow: hidden;
+      border: 1px solid #E4E4E7;
+    }
+    .browser-bar {
+      height: 36px;
+      background: #F4F4F5;
+      border-bottom: 1px solid #E4E4E7;
+      display: flex; align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+    }
+    .browser-dot { width:10px; height:10px; border-radius:99px; }
+    .browser-dot.r { background:#FF5F57; }
+    .browser-dot.y { background:#FFBD2E; }
+    .browser-dot.g { background:#28C840; }
+    .browser-url {
+      flex:1; height:22px; background:#fff; border-radius:6px; border:1px solid #E4E4E7;
+      display:flex; align-items:center; padding:0 10px;
+      font-family:'JetBrains Mono',monospace; font-size:11px; color:#71717A;
+    }
+    .browser-body { background:#FAFAF9; min-height: 720px; position:relative; overflow:hidden; }
+
+    /* ===== 内部 sub-nav ===== */
+    .sub-nav {
+      height: 52px; background: #fff; border-bottom: 1px solid #E4E4E7;
+      display:flex; align-items:center; padding:0 20px; gap:14px;
+    }
+
+    /* ===== 模板状态卡 ===== */
+    .status-pill { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:700; }
+    .status-published { background:#D1FAE5; color:#065F46; }
+    .status-pending { background:#FEF3C7; color:#92400E; }
+    .status-draft { background:#F4F4F5; color:#52525B; }
+    .status-deprecated { background:#FEE2E2; color:#991B1B; }
+
+    /* ===== 变量 chip ===== */
+    .var-chip {
+      display:inline-flex; align-items:center; gap:3px;
+      padding: 1px 6px; border-radius: 4px;
+      background:#F3E8FF; color:#7C3AED;
+      font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
+      border:1px solid #DDD6FE;
+    }
+    .var-chip-lg {
+      padding: 3px 10px; border-radius: 6px;
+      background:#F3E8FF; color:#7C3AED;
+      font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+      border:1px solid #DDD6FE;
+    }
+
+    /* 编辑器 */
+    .md-editor { font-family:'JetBrains Mono','SF Mono',monospace; font-size:13px; line-height:1.75; color:#18181B; }
+    .md-editor .h { color:#7C3AED; font-weight:700; }
+    .md-editor .em { color:#18181B; font-style:italic; }
+    .md-editor .str { color:#B45309; }
+    .md-editor .com { color:#A1A1AA; }
+    .md-editor .var { background:#F3E8FF; color:#7C3AED; padding:1px 5px; border-radius:3px; font-weight:600; border:1px solid #DDD6FE; }
+    .md-editor .placeholder-block { background:#F4F4F5; padding:12px; border-radius:6px; border-left:3px solid #F59E0B; margin:8px 0; }
+
+    /* 矩阵格子 */
+    .matrix-cell {
+      aspect-ratio: 1 / 1;
+      background: #fff;
+      border: 1px solid #E4E4E7;
+      border-radius: 8px;
+      padding: 8px;
+      position:relative;
+      display:flex; flex-direction:column;
+      transition: all .2s ease;
+      cursor:pointer;
+    }
+    .matrix-cell:hover { border-color: #18181B; transform: scale(1.02); box-shadow: 0 4px 12px rgba(24,24,27,.08); }
+    .matrix-cell.empty { background:repeating-linear-gradient(45deg,#FAFAF9,#FAFAF9 4px,#F4F4F5 4px,#F4F4F5 8px); }
+    .matrix-cell.configured { background:#fff; border-color:#18181B; }
+    .matrix-cell.configured.green { background:#D1FAE5; border-color:#10B981; }
+    .matrix-cell.configured.amber { background:#FEF3C7; border-color:#F59E0B; }
+    .matrix-cell.configured.pink { background:#FCE7F3; border-color:#EC4899; }
+
+    /* 表格 */
+    .data-table { width:100%; font-size:12px; border-collapse: collapse; }
+    .data-table th { text-align:left; padding:10px 12px; font-weight:600; color:#71717A; font-size:10px; text-transform:uppercase; letter-spacing:.5px; background:#FAFAF9; border-bottom:1px solid #E4E4E7; }
+    .data-table td { padding:12px; border-bottom:1px solid #E4E4E7; }
+    .data-table tr:hover td { background:#FAFAF9; }
+
+    /* 进度环 */
+    .progress-ring { transform: rotate(-90deg); }
+
+    /* 状态 dot */
+    .st-dot { width:6px; height:6px; border-radius:99px; display:inline-block; }
+    .st-dot.ok { background:#10B981; }
+    .st-dot.danger { background:#EF4444; }
+    .st-dot.amber { background:#F59E0B; }
+
+    /* phone-tag */
+    .phone-tag {
+      position: absolute; top: -32px; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 6px; pointer-events: none;
+    }
+    .phone-tag .num { font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:#18181B; background:#fff; padding:2px 7px; border-radius:99px; box-shadow: 0 1px 3px rgba(0,0,0,.06); border:1px solid #E4E4E7; }
+    .phone-tag .name { font-size:11px; color:#71717A; }
+
+    /* mock mini buttons */
+    .mock-btn { padding:6px 12px; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; transition: all .15s; display:inline-flex; align-items:center; gap:4px; }
+    .mock-btn.primary { background:#18181B; color:#fff; }
+    .mock-btn.primary:hover { background:#000; }
+    .mock-btn.brand { background:#F59E0B; color:#18181B; }
+    .mock-btn.brand:hover { background:#D97706; }
+    .mock-btn.outline { background:#fff; color:#18181B; border:1px solid #E4E4E7; }
+    .mock-btn.outline:hover { border-color:#18181B; }
+    .mock-btn.ghost { background:transparent; color:#71717A; }
+    .mock-btn.ghost:hover { color:#18181B; }
+
+    /* tab */
+    .mock-tab { padding:6px 14px; font-size:11px; font-weight:600; color:#71717A; border-bottom:2px solid transparent; cursor:pointer; }
+    .mock-tab.active { color:#18181B; border-color:#F59E0B; }
+
+    /* line-clamp */
+    .clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+    /* mini card */
+    .mini-card { background:#fff; border:1px solid #E4E4E7; border-radius:8px; padding:10px 12px; }
+
+    /* v-pill */
+    .v-pill {
+      background: linear-gradient(135deg, #F59E0B 0%, #EC4899 100%);
+      padding: 2px 8px; border-radius: 99px;
+      font-size: 10px; font-weight: 700; color: #fff;
+      letter-spacing: .5px;
+    }
+
+    /* check box */
+    .check { width:14px; height:14px; border-radius:3px; border:1.5px solid #A1A1AA; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .check.on { background:#18181B; border-color:#18181B; color:#fff; font-size:8px; }
+
+    /* hero gradient */
+    .grad-hero { background: linear-gradient(135deg, #18181B 0%, #2d2d33 60%, #18181B 100%); }
+    .grad-purple { background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%); }
+    .grad-pink { background: linear-gradient(135deg, #EC4899 0%, #BE185D 100%); }
+    .grad-orange { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+
+    /* code chip */
+    .code-chip { font-family:'JetBrains Mono',monospace; font-size:11px; background:#F4F4F5; padding:1px 5px; border-radius:4px; color:#18181B; }
+  </style>
+</head>
+<body class="antialiased min-h-screen">
+
+<!-- ============ TOPBAR ============ -->
+<header class="sticky top-0 z-50 bg-white/85 backdrop-blur-xl border-b border-line">
+  <div class="flex items-center h-16 px-8">
+    <div class="flex items-center gap-3 w-[260px] shrink-0">
+      <a href="landing.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-ink flex items-center justify-center shadow-pop">
+          <i class="fa-solid fa-file-contract text-white text-base"></i>
+        </div>
+        <div>
+          <div class="font-bold text-[15px] tracking-tight leading-tight">剧管家 · 协议管理</div>
+          <div class="text-[10px] text-muted leading-tight">Template Engine & Trigger</div>
+        </div>
+      </a>
+    </div>
+    <div class="flex-1 flex items-center justify-center gap-1">
+      <a href="#module-arch" class="nav-link active px-4 h-9 rounded-lg text-[13px] font-medium flex items-center gap-2"><i class="fa-solid fa-diagram-project text-[11px]"></i>架构</a>
+      <a href="#snapshot-list" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-regular fa-rectangle-list text-[11px]"></i>模板列表</a>
+      <a href="#snapshot-editor" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-[11px]"></i>编辑器</a>
+      <a href="#snapshot-matrix" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-table-cells text-[11px]"></i>绑定矩阵</a>
+      <a href="#snapshot-ledger" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-list-check text-[11px]"></i>签署台账</a>
+      <a href="#snapshot-interceptor" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-shield text-[11px]"></i>熔断器</a>
+    </div>
+    <div class="flex items-center gap-2 w-[260px] justify-end">
+      <span class="v-pill">v1.0.0 当前</span>
+      <a href="landing.html" class="px-4 h-9 rounded-lg bg-ink text-white text-[13px] font-medium hover:bg-ink/90 flex items-center gap-1.5"><i class="fa-solid fa-arrow-left text-[10px]"></i>回到落地页</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="px-8 pt-14 pb-10 max-w-[1480px] mx-auto">
+  <div class="flex items-center gap-2 text-[12px] text-muted mb-4">
+    <span class="inline-flex items-center gap-1.5 status-pill status-published"><i class="fa-solid fa-circle text-[6px]"></i>v1.0.0 · 2026-07-05 已发布</span>
+    <span class="text-line">·</span>
+    <span>5 个核心 mock · WangEditor v5 富文本 · 29 个变量字段 · 10 触发节点 × 6 人员标签</span>
+    <span class="text-line">·</span>
+    <a href="../docs/prd-contract-admin.md" class="hover:text-ink"><i class="fa-regular fa-file-lines"></i> 完整 PRD</a>
+  </div>
+
+  <div class="grid grid-cols-12 gap-8 items-start">
+    <div class="col-span-7">
+      <h1 class="text-[56px] font-extrabold leading-[1.05] tracking-tight">
+        声明 / 协议管理<br>
+        <span class="bg-gradient-to-r from-brand via-pink to-purple bg-clip-text text-transparent">Template Engine & Trigger</span>
+      </h1>
+      <p class="text-[15px] text-muted leading-relaxed mt-5 max-w-[640px]">
+        让法务用一套机制管所有协议，让统筹不再手动发合同，让服务器只做对账和拦截。
+        <strong class="text-ink">WangEditor 富文本 + 变量池 + 状态机触发器 + 人员标签分发 + 前置熔断器</strong>——一套完整的协议运营闭环。
+      </p>
+      <div class="flex items-center gap-3 mt-7">
+        <a href="#snapshot-editor" class="px-6 h-12 rounded-xl bg-ink text-white text-[14px] font-semibold hover:bg-ink/90 flex items-center gap-2 shadow-pop">
+          <i class="fa-solid fa-arrow-down text-[11px]"></i>浏览原型
+        </a>
+        <a href="../docs/prd-contract-admin.md" class="px-5 h-12 rounded-xl bg-white border border-line text-ink text-[14px] font-medium hover:border-ink flex items-center gap-2">
+          <i class="fa-regular fa-file-lines text-[12px]"></i>查看完整 PRD
+        </a>
+        <span class="text-[12px] text-faint"><i class="fa-solid fa-clock-rotate-left"></i> v1.0.0 首版</span>
+      </div>
+    </div>
+
+    <div class="col-span-5 grid grid-cols-2 gap-3">
+      <div class="rounded-2xl bg-white border border-line p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-muted font-medium uppercase tracking-wider">核心模块</span>
+          <i class="fa-solid fa-cubes text-brand text-[14px]"></i>
+        </div>
+        <div class="text-[36px] font-bold mt-2 tracking-tight">3</div>
+        <div class="text-[11px] text-muted mt-1">模板引擎 / 触发引擎 / 台账熔断</div>
+      </div>
+      <div class="rounded-2xl bg-white border border-line p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-muted font-medium uppercase tracking-wider">变量字段</span>
+          <i class="fa-solid fa-code text-brand text-[14px]"></i>
+        </div>
+        <div class="text-[36px] font-bold mt-2 tracking-tight">29<span class="text-[16px] text-muted font-medium ml-1">+3</span></div>
+        <div class="text-[11px] text-muted mt-1">5 大组标准 + 可扩展</div>
+      </div>
+      <div class="rounded-2xl bg-white border border-line p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-muted font-medium uppercase tracking-wider">触发矩阵</span>
+          <i class="fa-solid fa-table-cells text-brand text-[14px]"></i>
+        </div>
+        <div class="text-[36px] font-bold mt-2 tracking-tight">10×6</div>
+        <div class="text-[11px] text-muted mt-1">状态机节点 × 人员标签</div>
+      </div>
+      <div class="rounded-2xl bg-white border border-line p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-muted font-medium uppercase tracking-wider">轻量化</span>
+          <i class="fa-solid fa-feather text-brand text-[14px]"></i>
+        </div>
+        <div class="text-[36px] font-bold mt-2 tracking-tight">3<span class="text-[18px] text-muted font-medium"> 表</span></div>
+        <div class="text-[11px] text-muted mt-1">1 周开发周期 · SDK 嵌入</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 轻量化 banner ============ -->
+<section class="px-8 max-w-[1480px] mx-auto -mt-4 mb-2">
+  <div class="rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-cyan-50 border border-emerald-200 p-5">
+    <div class="flex items-start gap-4">
+      <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center flex-shrink-0">
+        <i class="fa-solid fa-feather text-[16px]"></i>
+      </div>
+      <div class="flex-1">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-[14px] font-bold text-emerald-900">💡 PM 给研发团队的"省钱与轻量化"避坑指南</span>
+          <span class="px-2 h-5 bg-emerald-200 text-emerald-800 text-[10px] font-bold rounded inline-flex items-center">v1.1 新增</span>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+          <div class="rounded-lg bg-white/70 backdrop-blur p-3 border border-emerald-100">
+            <div class="flex items-center gap-1.5 mb-1.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">①</span>
+              <span class="text-[12px] font-bold text-emerald-900">未签前不存 PDF</span>
+            </div>
+            <div class="text-[11px] text-emerald-900/80 leading-relaxed">中台只存协议的 <code class="text-[10px] bg-white px-1 rounded">body_json</code> + 变量映射；只有 CA 回调成功后，才异步下载带证书的 PDF 到 OSS</div>
+          </div>
+          <div class="rounded-lg bg-white/70 backdrop-blur p-3 border border-emerald-100">
+            <div class="flex items-center gap-1.5 mb-1.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">②</span>
+              <span class="text-[12px] font-bold text-emerald-900">前端嵌入第三方 SDK</span>
+            </div>
+            <div class="text-[11px] text-emerald-900/80 leading-relaxed">手写签名板 / 刷脸活体 / 防篡改加密 100% 走腾讯电子签 H5/小程序 SDK，中台只传变量 + 接 Webhook</div>
+          </div>
+          <div class="rounded-lg bg-white/70 backdrop-blur p-3 border border-emerald-100">
+            <div class="flex items-center gap-1.5 mb-1.5">
+              <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">③</span>
+              <span class="text-[12px] font-bold text-emerald-900">3 张表 / 1 周交付</span>
+            </div>
+            <div class="text-[11px] text-emerald-900/80 leading-relaxed">底层仅 3 张表（模板 / 绑定规则 / 签署日志），schema 稳定；基于 §12.4 工时估算总开发 <strong>7.5 工作日</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section id="module-arch" class="px-8 max-w-[1480px] mx-auto mt-4">
+
+  <!-- 模块卡 -->
+  <div class="rounded-2xl bg-white border border-line p-8 shadow-card mb-8">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-ink flex items-center justify-center">
+          <i class="fa-solid fa-diagram-project text-white text-sm"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[18px] font-bold tracking-tight">3 大核心模块架构</span>
+            <span class="status-pill status-published"><i class="fa-solid fa-circle text-[5px]"></i>v1.0 上线</span>
+          </div>
+          <div class="text-[12px] text-muted mt-1">PC 端中后台 · 5 个核心页面 · 完整变量元数据池</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="../docs/prd-contract-admin.md" class="px-4 h-9 rounded-lg bg-ink text-white text-[12px] font-medium hover:bg-ink/90 flex items-center gap-1.5"><i class="fa-regular fa-file-lines"></i>打开 PRD</a>
+        <a href="#snapshot-editor" class="px-4 h-9 rounded-lg border border-line text-[12px] font-medium hover:border-ink flex items-center gap-1.5"><i class="fa-regular fa-images"></i>查看 mock</a>
+      </div>
+    </div>
+
+    <!-- 架构图 -->
+    <div class="mt-6 grid grid-cols-3 gap-4">
+      <div class="rounded-xl bg-bg2 p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg grad-purple text-white flex items-center justify-center text-[12px] font-bold">1</div>
+          <span class="text-[13px] font-bold">模板引擎</span>
+        </div>
+        <div class="text-[11px] text-muted mb-3">WangEditor 富文本 + 变量池 + 版本管理</div>
+        <div class="space-y-1.5 text-[11px]">
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>双栏编辑器 + 实时预览</span></div>
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>29 变量 / 5 大组</span></div>
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>草稿/待审/已发布/已下线</span></div>
+        </div>
+      </div>
+      <div class="rounded-xl bg-bg2 p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg grad-orange text-white flex items-center justify-center text-[12px] font-bold">2</div>
+          <span class="text-[13px] font-bold">触发引擎</span>
+        </div>
+        <div class="text-[11px] text-muted mb-3">状态机 × 人员标签 2D 网格</div>
+        <div class="space-y-1.5 text-[11px]">
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>10 状态机节点 × 6 标签</span></div>
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>触发器测试模式</span></div>
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>默认推荐 + 可覆盖</span></div>
+        </div>
+      </div>
+      <div class="rounded-xl bg-bg2 p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg grad-pink text-white flex items-center justify-center text-[12px] font-bold">3</div>
+          <span class="text-[13px] font-bold">台账 + 熔断器</span>
+        </div>
+        <div class="text-[11px] text-muted mb-3">项目出工合规进度条 + 接口拦截</div>
+        <div class="space-y-1.5 text-[11px]">
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>一键催签（企微+短信）</span></div>
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>getCallSheetData 强拦截</span></div>
+          <div class="flex items-center gap-1.5"><i class="fa-solid fa-check text-ok text-[9px]"></i><span>SQL 校验 ≤ 50ms</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 快照 1: 模板列表 ============ -->
+  <div id="snapshot-list" class="space-y-4 mb-10">
+    <div class="flex items-center gap-2">
+      <span class="text-[11px] font-mono font-bold text-brand">SNAPSHOT 01</span>
+      <span class="text-[14px] font-semibold">模板列表页</span>
+      <span class="text-[11px] text-muted">/contracts · 全局框架型 + 项目动态型分组 · 4 状态徽章</span>
+    </div>
+
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="flex gap-1.5">
+          <div class="browser-dot r"></div>
+          <div class="browser-dot y"></div>
+          <div class="browser-dot g"></div>
+        </div>
+        <div class="browser-url">
+          <i class="fa-solid fa-lock text-[9px] mr-2"></i>
+          contracts.juguanjia.cn/contracts
+        </div>
+      </div>
+      <div class="browser-body">
+        <!-- Sub nav -->
+        <div class="sub-nav">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-ink flex items-center justify-center">
+              <i class="fa-solid fa-file-contract text-white text-[11px]"></i>
+            </div>
+            <span class="font-bold text-[13px]">剧管家</span>
+          </div>
+          <div class="h-5 w-px bg-line"></div>
+          <a class="mock-tab active">协议模板</a>
+          <a class="mock-tab">变量元数据</a>
+          <a class="mock-tab">绑定矩阵</a>
+          <a class="mock-tab">签署台账</a>
+          <div class="ml-auto flex items-center gap-2">
+            <div class="h-8 px-3 bg-bg2 rounded-lg flex items-center gap-2 text-[11px] text-muted">
+              <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+              搜索协议...
+            </div>
+            <button class="mock-btn primary">
+              <i class="fa-solid fa-plus text-[9px]"></i> 新建模板
+            </button>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="p-6">
+          <!-- Tabs + KPIs -->
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-1">
+              <div class="px-3 h-8 rounded-lg bg-ink text-white text-[11px] font-semibold flex items-center">全部 (24)</div>
+              <div class="px-3 h-8 rounded-lg hover:bg-bg2 text-[11px] font-medium flex items-center text-muted">全局框架型 (4)</div>
+              <div class="px-3 h-8 rounded-lg hover:bg-bg2 text-[11px] font-medium flex items-center text-muted">项目动态型 (20)</div>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-muted">
+              <span><span class="st-dot ok"></span> 已发布 18</span>
+              <span><span class="st-dot amber"></span> 待审核 3</span>
+              <span><span class="st-dot" style="background:#A1A1AA"></span> 草稿 2</span>
+              <span><span class="st-dot danger"></span> 已下线 1</span>
+            </div>
+          </div>
+
+          <!-- 全局框架型 -->
+          <div class="mb-6">
+            <div class="text-[11px] font-bold text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-globe"></i> 全局框架型 · 签一次
+            </div>
+            <div class="grid grid-cols-4 gap-3">
+              <div class="mini-card hover:border-ink cursor-pointer">
+                <div class="flex items-start justify-between mb-2">
+                  <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
+                    <i class="fa-solid fa-file-contract text-[14px]"></i>
+                  </div>
+                  <span class="status-pill status-published">已发布</span>
+                </div>
+                <div class="text-[12px] font-bold mb-1 clamp-2">平台服务与合规通用框架协议</div>
+                <div class="text-[10px] text-muted mb-2">v3.2 · 2026-07-01 · 法务部</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="var-chip">演员</span>
+                  <span class="var-chip">承制主体</span>
+                  <span class="text-[10px] text-faint">+3</span>
+                </div>
+              </div>
+              <div class="mini-card hover:border-ink cursor-pointer">
+                <div class="flex items-start justify-between mb-2">
+                  <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
+                    <i class="fa-solid fa-file-contract text-[14px]"></i>
+                  </div>
+                  <span class="status-pill status-published">已发布</span>
+                </div>
+                <div class="text-[12px] font-bold mb-1 clamp-2">演员肖像权授权协议</div>
+                <div class="text-[10px] text-muted mb-2">v2.0 · 2026-06-15 · 法务部</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="var-chip">演员</span>
+                  <span class="text-[10px] text-faint">+1</span>
+                </div>
+              </div>
+              <div class="mini-card hover:border-ink cursor-pointer">
+                <div class="flex items-start justify-between mb-2">
+                  <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
+                    <i class="fa-solid fa-file-contract text-[14px]"></i>
+                  </div>
+                  <span class="status-pill status-pending">待审核</span>
+                </div>
+                <div class="text-[12px] font-bold mb-1 clamp-2">知识产权归属确认书（出海版）</div>
+                <div class="text-[10px] text-muted mb-2">v1.0 · 2026-07-03 · 法务部</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="var-chip">演员</span>
+                  <span class="var-chip">项目</span>
+                </div>
+              </div>
+              <div class="mini-card hover:border-ink cursor-pointer">
+                <div class="flex items-start justify-between mb-2">
+                  <div class="w-8 h-8 rounded-lg bg-bg2 text-muted flex items-center justify-center">
+                    <i class="fa-solid fa-file-contract text-[14px]"></i>
+                  </div>
+                  <span class="status-pill status-draft">草稿</span>
+                </div>
+                <div class="text-[12px] font-bold mb-1 clamp-2">艺人经纪合作框架协议 v4</div>
+                <div class="text-[10px] text-muted mb-2">v0.3 · 2026-07-04 · 法务部</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] text-faint">未使用变量</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 项目动态型 -->
+          <div>
+            <div class="text-[11px] font-bold text-muted uppercase tracking-wider mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-clapperboard"></i> 项目动态型 · 一剧一签
+            </div>
+            <div class="grid grid-cols-4 gap-3">
+              <div class="mini-card hover:border-ink cursor-pointer">
+                <div class="flex items-start justify-between mb-2">
+                  <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-helmet-safety text-[14px]"></i>
+                  </div>
+                  <span class="status-pill status-published">已发布</span>
+                </div>
+                <div class="text-[12px] font-bold mb-1 clamp-2">项目出工安全告知与免责确认书</div>
+                <div class="text-[10px] text-muted mb-2">v5.1 · 2026-07-02 · 法务部</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="var-chip">项目</span>
+                  <span class="var-chip">演员</span>
+                  <span class="var-chip">风险标签</span>
+                </div>
+              </div>
+              <div class="mini-card hover:border-ink cursor-pointer">
+                <div class="flex items-start justify-between mb-2">
+                  <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-user-secret text-[14px]"></i>
+                  </div>
+                  <span class="status-pill status-published">已发布</span>
+                </div>
+                <div class="text-[12px] font-bold mb-1 clamp-2">剧组剧透保密协议</div>
+                <div class="text-[10px] text-muted mb-2">v2.3 · 2026-06-20 · 法务部</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="var-chip">项目</span>
+                  <span class="var-chip">剧组人员</span>
+                </div>
+              </div>
+              <div class="mini-card hover:border-ink cursor-pointer">
+                <div class="flex items-start justify-between mb-2">
+                  <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i class="fa-solid fa-sack-dollar text-[14px]"></i>
+                  </div>
+                  <span class="status-pill status-published">已发布</span>
+                </div>
+                <div class="text-[12px] font-bold mb-1 clamp-2">劳务费结算确认书</div>
+                <div class="text-[10px] text-muted mb-2">v1.5 · 2026-05-30 · 法务部</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="var-chip">演员</span>
+                  <span class="var-chip">项目</span>
+                </div>
+              </div>
+              <div class="mini-card hover:border-ink cursor-pointer border-dashed bg-transparent flex items-center justify-center text-muted">
+                <div class="text-center">
+                  <i class="fa-solid fa-plus text-[14px] mb-1"></i>
+                  <div class="text-[11px]">新建动态协议</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 快照 2: WangEditor v5 富文本编辑器 ============ -->
+  <div id="snapshot-editor" class="space-y-4 mb-10">
+    <div class="flex items-center gap-2">
+      <span class="text-[11px] font-mono font-bold text-brand">SNAPSHOT 02</span>
+      <span class="text-[14px] font-semibold">WangEditor v5 富文本编辑器</span>
+      <span class="text-[11px] text-muted">/contracts/:id/edit · 左变量池 + 中富文本 + 右实时预览 · 类 Word 体验</span>
+    </div>
+
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="flex gap-1.5">
+          <div class="browser-dot r"></div>
+          <div class="browser-dot y"></div>
+          <div class="browser-dot g"></div>
+        </div>
+        <div class="browser-url">
+          <i class="fa-solid fa-lock text-[9px] mr-2"></i>
+          contracts.juguanjia.cn/contracts/CT_2026_00007/edit
+        </div>
+      </div>
+      <div class="browser-body" style="min-height:680px">
+        <!-- Top toolbar -->
+        <div class="sub-nav" style="height:48px">
+          <button class="mock-btn ghost"><i class="fa-solid fa-arrow-left text-[9px]"></i> 返回</button>
+          <div class="h-5 w-px bg-line"></div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[13px] font-bold">项目出工安全告知与免责确认书</span>
+              <span class="status-pill status-draft">草稿</span>
+              <span class="text-[10px] text-muted">v5.1 · 自动保存于 14:32</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 mr-2 text-[10px] text-muted">
+              <i class="fa-solid fa-font"></i>
+              <span class="font-mono">1,247 字</span>
+              <span class="mx-1">·</span>
+              <i class="fa-solid fa-code"></i>
+              <span>12 个变量</span>
+            </div>
+            <button class="mock-btn outline">
+              <i class="fa-solid fa-eye text-[9px]"></i> 预览
+            </button>
+            <button class="mock-btn outline">保存草稿</button>
+            <button class="mock-btn brand">
+              <i class="fa-solid fa-paper-plane text-[9px]"></i> 提交审核
+            </button>
+          </div>
+        </div>
+
+        <!-- WangEditor v5 toolbar -->
+        <div style="background:#FAFAF9; border-bottom:1px solid #E4E4E7; padding:6px 14px; display:flex; align-items:center; gap:3px; flex-wrap:wrap">
+          <!-- 组 1：撤销组 -->
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="撤销"><i class="fa-solid fa-rotate-left"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="重做"><i class="fa-solid fa-rotate-right"></i></button>
+          <div class="w-px h-4 bg-line mx-1.5"></div>
+
+          <!-- 组 2：样式组 -->
+          <div class="h-7 px-2 rounded hover:bg-white text-[11px] flex items-center gap-1 cursor-pointer">
+            <span>思源黑体</span><i class="fa-solid fa-chevron-down text-[8px] text-faint"></i>
+          </div>
+          <div class="h-7 px-2 rounded hover:bg-white text-[11px] flex items-center gap-1 cursor-pointer">
+            <span>14px</span><i class="fa-solid fa-chevron-down text-[8px] text-faint"></i>
+          </div>
+          <button class="w-7 h-7 rounded hover:bg-white text-[12px] font-bold" title="粗体">B</button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[12px] italic" title="斜体">I</button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[12px] underline" title="下划线">U</button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[12px] line-through" title="删除线">S</button>
+          <div class="w-7 h-7 rounded hover:bg-white flex items-center justify-center cursor-pointer" title="文字颜色">
+            <span class="text-[14px] font-bold" style="color:#EF4444">A</span>
+          </div>
+          <div class="w-7 h-7 rounded hover:bg-white flex items-center justify-center cursor-pointer" title="背景色">
+            <span class="w-3 h-3 rounded-sm bg-yellow-200"></span>
+          </div>
+          <div class="w-px h-4 bg-line mx-1.5"></div>
+
+          <!-- 组 3：段落组 -->
+          <button class="h-7 px-2 rounded hover:bg-white text-[11px] font-bold" title="标题 1">H1</button>
+          <button class="h-7 px-2 rounded hover:bg-white text-[11px] font-bold" title="标题 2">H2</button>
+          <button class="h-7 px-2 rounded hover:bg-white text-[11px] font-bold" title="标题 3">H3</button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="引用"><i class="fa-solid fa-quote-right"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="有序列表"><i class="fa-solid fa-list-ol"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="无序列表"><i class="fa-solid fa-list-ul"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="左对齐"><i class="fa-solid fa-align-left"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="居中"><i class="fa-solid fa-align-center"></i></button>
+          <div class="w-px h-4 bg-line mx-1.5"></div>
+
+          <!-- 组 4：插入组 -->
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="链接"><i class="fa-solid fa-link"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="图片"><i class="fa-regular fa-image"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="表格"><i class="fa-solid fa-table"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="分割线"><i class="fa-solid fa-minus"></i></button>
+          <button class="w-7 h-7 rounded hover:bg-white text-[11px]" title="代码块"><i class="fa-solid fa-code"></i></button>
+
+          <!-- ⭐ 自定义菜单：插入变量 -->
+          <div class="ml-1 pl-2 border-l border-line h-5 flex items-center">
+            <button class="h-7 px-3 rounded-md bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>
+              插入变量
+              <i class="fa-solid fa-chevron-down text-[8px] opacity-70"></i>
+            </button>
+          </div>
+
+          <div class="ml-auto flex items-center gap-3 text-[10px] text-muted">
+            <span><i class="fa-solid fa-font"></i> 1,247 字</span>
+            <span>·</span>
+            <span><i class="fa-solid fa-tag"></i> 12 个变量</span>
+          </div>
+        </div>
+
+        <!-- 轻量化 banner -->
+        <div style="background:linear-gradient(90deg,#ECFDF5 0%,#F0FDFA 50%,#ECFEFF 100%); border-bottom:1px solid #A7F3D0; padding:6px 16px; display:flex; align-items:center; gap:8px; font-size:11px">
+          <i class="fa-solid fa-feather text-emerald-600"></i>
+          <span class="font-bold text-emerald-900">轻量化存储</span>
+          <span class="text-emerald-900/80">· 草稿保存只写 <code class="bg-white px-1 rounded text-[10px] font-mono">t_template.body_html</code> + <code class="bg-white px-1 rounded text-[10px] font-mono">body_json</code>，<strong>未签前不生成 PDF</strong>，签署后 CA Webhook 回调再异步下载到 OSS</span>
+          <span class="ml-auto text-emerald-700 font-mono text-[10px]">t_template · body_html + body_json</span>
+        </div>
+
+        <!-- 3-column body -->
+        <div class="flex" style="height: 580px">
+          <!-- 左：变量池 -->
+          <div class="w-60 border-r border-line bg-white overflow-y-auto" style="height:580px">
+            <div class="p-3 border-b border-line">
+              <div class="h-8 px-2.5 bg-bg2 rounded-lg flex items-center gap-2 text-[11px] text-muted">
+                <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                搜索变量...
+              </div>
+            </div>
+            <div class="text-[10px] font-bold text-muted uppercase tracking-wider px-3 pt-3 pb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chevron-down text-[8px]"></i>
+              A · 承制主体 · 5
+            </div>
+            <div class="space-y-0.5 px-1.5">
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">承制主体公司</code>
+              </div>
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">承制主体法人</code>
+              </div>
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">承制主体地址</code>
+              </div>
+            </div>
+            <div class="text-[10px] font-bold text-muted uppercase tracking-wider px-3 pt-3 pb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chevron-down text-[8px]"></i>
+              B · 演员 · 8
+            </div>
+            <div class="space-y-0.5 px-1.5">
+              <div class="px-2 py-1.5 rounded bg-purple-50 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-purple-400 text-[8px]"></i>
+                <code class="font-mono text-purple-700 text-[10px] font-bold">演员真实姓名</code>
+              </div>
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">演员身份证号</code>
+              </div>
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">演员手机号</code>
+              </div>
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">演员类型标签</code>
+              </div>
+            </div>
+            <div class="text-[10px] font-bold text-muted uppercase tracking-wider px-3 pt-3 pb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chevron-down text-[8px]"></i>
+              C · 项目 · 8
+            </div>
+            <div class="space-y-0.5 px-1.5">
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">项目名称</code>
+              </div>
+              <div class="px-2 py-1.5 rounded hover:bg-bg2 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-faint text-[8px]"></i>
+                <code class="font-mono text-purple-600 text-[10px]">项目预计开机时间</code>
+              </div>
+              <div class="px-2 py-1.5 rounded bg-purple-50 text-[11px] flex items-center gap-1.5 cursor-grab">
+                <i class="fa-solid fa-grip-vertical text-purple-400 text-[8px]"></i>
+                <code class="font-mono text-purple-700 text-[10px] font-bold">项目风险标签</code>
+              </div>
+            </div>
+            <div class="text-[10px] font-bold text-muted uppercase tracking-wider px-3 pt-3 pb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chevron-right text-[8px]"></i>
+              D · 剧组人员 · 5
+            </div>
+            <div class="text-[10px] font-bold text-muted uppercase tracking-wider px-3 pt-3 pb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-chevron-right text-[8px]"></i>
+              E · 风险标签 · 3
+            </div>
+            <div class="p-3 mt-2">
+              <button class="w-full h-8 rounded-lg border border-dashed border-line text-[11px] text-muted hover:border-ink hover:text-ink flex items-center justify-center gap-1">
+                <i class="fa-solid fa-plus text-[9px]"></i> 自定义变量
+              </button>
+            </div>
+          </div>
+
+          <!-- 中：WangEditor 富文本编辑区 -->
+          <div class="flex-1 bg-white border-r border-line overflow-y-auto" style="height:580px; font-family:'PingFang SC','Noto Sans SC',sans-serif">
+            <div contenteditable="true" class="p-8 outline-none text-[14px] leading-[1.85] text-ink" style="min-height:100%">
+
+              <h1 class="text-[24px] font-bold mb-4 text-ink">项目出工安全告知与免责确认书</h1>
+
+              <p class="text-[11px] text-muted mb-6 font-mono">模板 ID: CT_2026_00007 · v5.1 · 自动保存于 14:32</p>
+
+              <h2 class="text-[17px] font-bold mt-6 mb-3 text-ink">第一条 项目概况</h2>
+
+              <p class="mb-3">
+                甲方（承制主体）：<strong>上海剧管家文化传媒有限公司</strong>
+              </p>
+              <p class="mb-3">
+                乙方（演员）：<span class="var-chip-lg">{{演员真实姓名}}</span>（身份证：<span class="var-chip-lg">{{演员身份证号}}</span>）
+              </p>
+              <p class="mb-3">
+                乙方即将于 <span class="var-chip-lg">{{项目预计开机时间}}</span> 参与短剧项目
+                <strong>《{{项目名称}}》</strong>的拍摄，片场包含
+                <span class="var-chip-lg text-danger" style="background:#FEE2E2;border-color:#FECACA;color:#991B1B">{{项目风险标签}}</span> 风险。
+              </p>
+
+              <div contenteditable="false" class="my-4 rounded-lg border-l-4 border-amber-500 bg-amber-50 px-4 py-3 flex items-start gap-2">
+                <span class="text-[18px] leading-none">⚠️</span>
+                <div class="flex-1">
+                  <div class="font-bold mb-1 text-[13px]">风险告知</div>
+                  <div class="text-[13px]">本片场存在高空 / 水下 / 烟火 / 爆破等风险场景，演员须严格遵守剧组安全规范，详见附录 A。</div>
+                </div>
+                <i class="fa-solid fa-grip-vertical text-muted text-[10px] cursor-grab mt-1"></i>
+              </div>
+
+              <h2 class="text-[17px] font-bold mt-6 mb-3 text-ink">第二条 免责条款</h2>
+              <p class="mb-3">
+                因不可抗力（包括但不限于 <span class="var-chip-lg">{{风险应对措施}}</span>）导致的人身伤害，甲方协助乙方向保险公司理赔。
+              </p>
+
+              <h2 class="text-[17px] font-bold mt-6 mb-3 text-ink">第三条 剧组联络</h2>
+              <p class="mb-3">
+                统筹：<span class="var-chip-lg">{{统筹姓名}}</span>（<span class="var-chip-lg">{{剧组联系电话}}</span>）
+              </p>
+
+              <hr class="my-6 border-line">
+
+              <p class="text-[11px] text-muted font-mono">签署于 2026-07-15 · 哈希值见存证服务</p>
+
+              <p class="mt-4 text-[12px] text-faint italic">— 文档结束 —</p>
+
+            </div>
+
+            <!-- 底部状态条 -->
+            <div class="absolute bottom-0 left-0 right-0 h-7 bg-white border-t border-line flex items-center px-4 text-[10px] text-muted" style="left:240px">
+              <span class="font-mono">CT_2026_00007</span>
+              <span class="mx-2">·</span>
+              <span>已保存 14:32</span>
+              <span class="mx-2">·</span>
+              <span>12 个变量 · 1,247 字</span>
+              <span class="mx-2">·</span>
+              <span class="text-ok"><i class="fa-solid fa-circle text-[5px]"></i> 已同步</span>
+              <div class="ml-auto flex items-center gap-3">
+                <span>普通视图</span>
+                <span>·</span>
+                <span>14px</span>
+                <span>·</span>
+                <span>100%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右：实时预览 -->
+          <div class="flex-1 bg-bg overflow-y-auto" style="height:580px">
+            <div class="flex items-center gap-1 border-b border-line bg-white px-4 h-9">
+              <div class="mock-tab active">预览渲染</div>
+              <div class="mock-tab">原始 HTML</div>
+              <div class="mock-tab">变量替换表</div>
+            </div>
+            <div class="p-6" style="font-family:'Noto Sans SC',sans-serif; font-size:13px; line-height:1.8">
+              <h1 class="text-[20px] font-bold mb-3">项目出工安全告知与免责确认书</h1>
+              <div class="text-[10px] text-muted mb-4 font-mono">模板 ID: CT_2026_00007 · v5.1 · 演员样例：张颜</div>
+
+              <h2 class="text-[15px] font-bold mt-4 mb-2 text-ink">第一条 项目概况</h2>
+              <p class="mb-3">
+                甲方（承制主体）：<strong>上海剧管家文化传媒有限公司</strong><br>
+                乙方（演员）：<strong>张颜</strong>（身份证：<strong class="font-mono">1101**********0731</strong>）
+              </p>
+              <p class="mb-3">
+                乙方即将于 <strong>2026-07-15</strong> 参与短剧项目
+                <strong>《重生之我在横店当替身》</strong>的拍摄，片场包含
+                <strong class="text-danger">高空 / 水下 / 烟火</strong> 风险。
+              </p>
+
+              <div class="rounded-lg border-l-4 border-amber-500 bg-amber-50 p-3 my-4 text-[12px]">
+                <div class="font-bold mb-1">⚠️ 风险告知</div>
+                本片场存在高空 / 水下 / 烟火 / 爆破等风险场景，演员须严格遵守剧组安全规范，详见附录 A。
+              </div>
+
+              <h2 class="text-[15px] font-bold mt-4 mb-2 text-ink">第二条 免责条款</h2>
+              <p class="mb-3">
+                因不可抗力（包括但不限于 <strong>极端天气、设备故障、第三方责任</strong>）导致的人身伤害，甲方协助乙方向保险公司理赔。
+              </p>
+
+              <h2 class="text-[15px] font-bold mt-4 mb-2 text-ink">第三条 剧组联络</h2>
+              <p class="mb-3">统筹：<strong>林统筹</strong>（<strong class="font-mono">021-6688-9900</strong>）</p>
+
+              <div class="mt-6 pt-4 border-t border-line text-[10px] text-muted font-mono">
+                签署于 2026-07-15 · 哈希值见存证服务
+              </div>
+
+              <div class="mt-6 rounded-lg bg-purple-50 border border-purple-200 p-3">
+                <div class="text-[10px] font-bold text-purple-700 mb-1.5 flex items-center gap-1">
+                  <i class="fa-solid fa-eye"></i> 变量替换预览（演员视角）
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                  <div class="flex items-center justify-between"><span class="text-muted">承制主体公司</span><span class="text-purple-700 font-mono">上海剧管家</span></div>
+                  <div class="flex items-center justify-between"><span class="text-muted">演员真实姓名</span><span class="text-purple-700 font-mono">张颜</span></div>
+                  <div class="flex items-center justify-between"><span class="text-muted">项目名称</span><span class="text-purple-700 font-mono">重生之...</span></div>
+                  <div class="flex items-center justify-between"><span class="text-muted">风险标签</span><span class="text-purple-700 font-mono">高空/水下</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 快照 3: 绑定矩阵 ============ -->
+  <div id="snapshot-matrix" class="space-y-4 mb-10">
+    <div class="flex items-center gap-2">
+      <span class="text-[11px] font-mono font-bold text-brand">SNAPSHOT 03</span>
+      <span class="text-[14px] font-semibold">绑定矩阵控制台</span>
+      <span class="text-[11px] text-muted">/contracts/binding-matrix · 10 节点 × 6 标签 · 点格子弹 modal 配置协议</span>
+    </div>
+
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="flex gap-1.5">
+          <div class="browser-dot r"></div>
+          <div class="browser-dot y"></div>
+          <div class="browser-dot g"></div>
+        </div>
+        <div class="browser-url">
+          <i class="fa-solid fa-lock text-[9px] mr-2"></i>
+          contracts.juguanjia.cn/contracts/binding-matrix
+        </div>
+      </div>
+      <div class="browser-body" style="min-height:680px">
+        <div class="sub-nav">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-ink flex items-center justify-center">
+              <i class="fa-solid fa-file-contract text-white text-[11px]"></i>
+            </div>
+            <span class="font-bold text-[13px]">剧管家</span>
+          </div>
+          <div class="h-5 w-px bg-line"></div>
+          <a class="mock-tab">协议模板</a>
+          <a class="mock-tab">变量元数据</a>
+          <a class="mock-tab active">绑定矩阵</a>
+          <a class="mock-tab">签署台账</a>
+          <div class="ml-auto flex items-center gap-2">
+            <button class="mock-btn outline">
+              <i class="fa-solid fa-flask text-[9px]"></i> 触发器测试
+            </button>
+            <button class="mock-btn primary">
+              <i class="fa-solid fa-plus text-[9px]"></i> 新建绑定
+            </button>
+          </div>
+        </div>
+
+        <!-- 顶部信息栏 -->
+        <div class="px-6 pt-5 pb-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-[15px] font-bold">绑定矩阵 · 触发规则全景</h2>
+            <div class="text-[11px] text-muted mt-0.5">纵轴：状态机节点 · 横轴：演员 / 剧组人员标签 · 格子 = 自动派发的协议</div>
+          </div>
+          <div class="flex items-center gap-4 text-[11px]">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-ok"></span><span>已配置 <strong>14</strong></span></div>
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-bg2 border border-line"></span><span>空白 <strong>46</strong></span></div>
+            <div class="text-muted">共 60 格</div>
+          </div>
+        </div>
+
+        <!-- 矩阵 -->
+        <div class="px-6 pb-6">
+          <div class="bg-white rounded-xl border border-line overflow-hidden">
+            <!-- Header row: 人员标签 -->
+            <div class="grid" style="grid-template-columns: 200px repeat(6, 1fr)">
+              <div class="bg-bg2 p-2.5 text-[10px] font-bold text-muted uppercase tracking-wider border-b border-r border-line flex items-center">
+                <i class="fa-solid fa-arrow-down mr-1 text-[8px]"></i> 状态机节点
+                <span class="ml-auto opacity-60">人员标签 →</span>
+              </div>
+              <div class="bg-bg2 p-2 text-center text-[10px] font-bold border-b border-r border-line">
+                <div class="text-ink">领衔主演</div>
+                <div class="text-muted text-[9px] mt-0.5">领衔主演</div>
+              </div>
+              <div class="bg-bg2 p-2 text-center text-[10px] font-bold border-b border-r border-line">
+                <div class="text-ink">主演</div>
+                <div class="text-muted text-[9px] mt-0.5">主演</div>
+              </div>
+              <div class="bg-bg2 p-2 text-center text-[10px] font-bold border-b border-r border-line">
+                <div class="text-ink">群演</div>
+                <div class="text-muted text-[9px] mt-0.5">群演</div>
+              </div>
+              <div class="bg-bg2 p-2 text-center text-[10px] font-bold border-b border-r border-line">
+                <div class="text-ink">特约</div>
+                <div class="text-muted text-[9px] mt-0.5">特约</div>
+              </div>
+              <div class="bg-bg2 p-2 text-center text-[10px] font-bold border-b border-r border-line">
+                <div class="text-ink">制片</div>
+                <div class="text-muted text-[9px] mt-0.5">制片</div>
+              </div>
+              <div class="bg-bg2 p-2 text-center text-[10px] font-bold border-b border-line">
+                <div class="text-ink">导演</div>
+                <div class="text-muted text-[9px] mt-0.5">导演</div>
+              </div>
+            </div>
+
+            <!-- Row 1: actor_identity_done -->
+            <div class="grid" style="grid-template-columns: 200px repeat(6, 1fr)">
+              <div class="bg-bg2 p-3 border-r border-b border-line">
+                <div class="text-[11px] font-bold">actor_identity_done</div>
+                <div class="text-[10px] text-muted mt-0.5">演员首次完善信息</div>
+                <div class="text-[9px] text-brand mt-1"><i class="fa-solid fa-link text-[7px]"></i> 关联节点</div>
+              </div>
+              <div class="matrix-cell configured green m-1">
+                <div class="text-[9px] font-bold text-ok-700" style="color:#065F46">通用框架协议</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-globe text-[7px]"></i> 全局</div>
+              </div>
+              <div class="matrix-cell configured green m-1">
+                <div class="text-[9px] font-bold" style="color:#065F46">通用框架协议</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-globe text-[7px]"></i> 全局</div>
+              </div>
+              <div class="matrix-cell configured green m-1">
+                <div class="text-[9px] font-bold" style="color:#065F46">通用框架协议</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-globe text-[7px]"></i> 全局</div>
+              </div>
+              <div class="matrix-cell configured green m-1">
+                <div class="text-[9px] font-bold" style="color:#065F46">通用框架协议</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-globe text-[7px]"></i> 全局</div>
+              </div>
+              <div class="matrix-cell empty m-1"></div>
+              <div class="matrix-cell empty m-1"></div>
+            </div>
+
+            <!-- Row 2: project_ready -->
+            <div class="grid" style="grid-template-columns: 200px repeat(6, 1fr)">
+              <div class="bg-bg2 p-3 border-r border-b border-line">
+                <div class="text-[11px] font-bold">project_ready</div>
+                <div class="text-[10px] text-muted mt-0.5">项目筹备完成</div>
+                <div class="text-[9px] text-brand mt-1"><i class="fa-solid fa-link text-[7px]"></i> 关联节点</div>
+              </div>
+              <div class="matrix-cell configured amber m-1">
+                <div class="text-[9px] font-bold" style="color:#92400E">出工安全确认书</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-clapperboard text-[7px]"></i> 长版 10p</div>
+              </div>
+              <div class="matrix-cell configured amber m-1">
+                <div class="text-[9px] font-bold" style="color:#92400E">出工安全确认书</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-clapperboard text-[7px]"></i> 标准 4p</div>
+              </div>
+              <div class="matrix-cell configured pink m-1">
+                <div class="text-[9px] font-bold" style="color:#9D174D">极简出工告知</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-bolt text-[7px]"></i> 极速 1p</div>
+              </div>
+              <div class="matrix-cell configured pink m-1">
+                <div class="text-[9px] font-bold" style="color:#9D174D">极简出工告知</div>
+                <div class="text-[8px] text-muted mt-0.5 flex items-center gap-1"><i class="fa-solid fa-bolt text-[7px]"></i> 极速 1p</div>
+              </div>
+              <div class="matrix-cell configured m-1">
+                <div class="text-[9px] font-bold">制片劳务合同</div>
+                <div class="text-[8px] text-muted mt-0.5">+ 保密协议</div>
+              </div>
+              <div class="matrix-cell configured m-1">
+                <div class="text-[9px] font-bold">导演聘用协议</div>
+                <div class="text-[8px] text-muted mt-0.5">+ IP 归属</div>
+              </div>
+            </div>
+
+            <!-- Row 3: actor_joined -->
+            <div class="grid" style="grid-template-columns: 200px repeat(6, 1fr)">
+              <div class="bg-bg2 p-3 border-r border-b border-line">
+                <div class="text-[11px] font-bold">actor_joined</div>
+                <div class="text-[10px] text-muted mt-0.5">演员加入项目</div>
+                <div class="text-[9px] text-muted mt-1"><i class="fa-solid fa-circle text-[7px]"></i> 已配置</div>
+              </div>
+              <div class="matrix-cell configured amber m-1">
+                <div class="text-[9px] font-bold" style="color:#92400E">出工安全确认书</div>
+              </div>
+              <div class="matrix-cell configured amber m-1">
+                <div class="text-[9px] font-bold" style="color:#92400E">出工安全确认书</div>
+              </div>
+              <div class="matrix-cell configured pink m-1">
+                <div class="text-[9px] font-bold" style="color:#9D174D">极简出工告知</div>
+              </div>
+              <div class="matrix-cell configured pink m-1">
+                <div class="text-[9px] font-bold" style="color:#9D174D">极简出工告知</div>
+              </div>
+              <div class="matrix-cell empty m-1"></div>
+              <div class="matrix-cell empty m-1"></div>
+            </div>
+
+            <!-- Row 4: pre_join_7d -->
+            <div class="grid" style="grid-template-columns: 200px repeat(6, 1fr)">
+              <div class="bg-bg2 p-3 border-r border-b border-line">
+                <div class="text-[11px] font-bold">pre_join_7d</div>
+                <div class="text-[10px] text-muted mt-0.5">入组前 7 天</div>
+                <div class="text-[9px] text-muted mt-1"><i class="fa-solid fa-circle text-[7px]"></i> 提醒节点</div>
+              </div>
+              <div class="matrix-cell configured m-1">
+                <div class="text-[9px] font-bold">通告单预热</div>
+                <div class="text-[8px] text-muted mt-0.5">仅通知</div>
+              </div>
+              <div class="matrix-cell configured m-1">
+                <div class="text-[9px] font-bold">通告单预热</div>
+                <div class="text-[8px] text-muted mt-0.5">仅通知</div>
+              </div>
+              <div class="matrix-cell configured m-1">
+                <div class="text-[9px] font-bold">通告单预热</div>
+                <div class="text-[8px] text-muted mt-0.5">仅通知</div>
+              </div>
+              <div class="matrix-cell empty m-1"></div>
+              <div class="matrix-cell empty m-1"></div>
+              <div class="matrix-cell empty m-1"></div>
+            </div>
+
+            <!-- Row 5: project_wrapped -->
+            <div class="grid" style="grid-template-columns: 200px repeat(6, 1fr)">
+              <div class="bg-bg2 p-3 border-r border-line">
+                <div class="text-[11px] font-bold">project_wrapped</div>
+                <div class="text-[10px] text-muted mt-0.5">项目杀青</div>
+                <div class="text-[9px] text-muted mt-1"><i class="fa-solid fa-circle text-[7px]"></i> 终态节点</div>
+              </div>
+              <div class="matrix-cell configured pink m-1">
+                <div class="text-[9px] font-bold" style="color:#9D174D">剧组剧透保密</div>
+              </div>
+              <div class="matrix-cell configured pink m-1">
+                <div class="text-[9px] font-bold" style="color:#9D174D">剧组剧透保密</div>
+              </div>
+              <div class="matrix-cell empty m-1"></div>
+              <div class="matrix-cell empty m-1"></div>
+              <div class="matrix-cell configured m-1">
+                <div class="text-[9px] font-bold">保密协议</div>
+              </div>
+              <div class="matrix-cell configured m-1">
+                <div class="text-[9px] font-bold">保密协议</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="mt-4 flex items-center gap-4 text-[10px] text-muted">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-green-100 border border-green-400"></span> 全局框架协议</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span> 标准出工协议</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-pink-100 border border-pink-400"></span> 极简 / 保密</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white border border-line"></span> 其他</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded" style="background:repeating-linear-gradient(45deg,#FAFAF9,#FAFAF9 2px,#F4F4F5 2px,#F4F4F5 4px)"></span> 未配置</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 快照 4: 签署台账 ============ -->
+  <div id="snapshot-ledger" class="space-y-4 mb-10">
+    <div class="flex items-center gap-2">
+      <span class="text-[11px] font-mono font-bold text-brand">SNAPSHOT 04</span>
+      <span class="text-[14px] font-semibold">签署台账 · 项目出工合规进度条</span>
+      <span class="text-[11px] text-muted">/projects/:id/compliance · 一键催签 · 批量操作</span>
+    </div>
+
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <div class="flex gap-1.5">
+          <div class="browser-dot r"></div>
+          <div class="browser-dot y"></div>
+          <div class="browser-dot g"></div>
+        </div>
+        <div class="browser-url">
+          <i class="fa-solid fa-lock text-[9px] mr-2"></i>
+          juguanjia.cn/projects/P_2026_007/compliance
+        </div>
+      </div>
+      <div class="browser-body" style="min-height:680px">
+        <div class="sub-nav">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-ink flex items-center justify-center">
+              <i class="fa-solid fa-clapperboard text-white text-[11px]"></i>
+            </div>
+            <span class="font-bold text-[13px]">剧管家 · 项目管理</span>
+          </div>
+          <div class="h-5 w-px bg-line"></div>
+          <a class="mock-tab">项目概览</a>
+          <a class="mock-tab">角色 / 演员</a>
+          <a class="mock-tab active">合规进度</a>
+          <a class="mock-tab">通告单</a>
+          <a class="mock-tab">财务</a>
+          <div class="ml-auto flex items-center gap-2 text-[11px] text-muted">
+            <i class="fa-solid fa-circle text-[6px] text-ok"></i>
+            <span>已签 18 / 20</span>
+          </div>
+        </div>
+
+        <!-- 项目摘要 -->
+        <div class="px-6 pt-5 pb-4">
+          <div class="rounded-xl bg-white border border-line p-5 flex items-center gap-6">
+            <div>
+              <div class="text-[10px] text-muted font-semibold uppercase tracking-wider mb-1">当前项目</div>
+              <div class="text-[18px] font-bold leading-tight">《重生之我在横店当替身》</div>
+              <div class="text-[11px] text-muted mt-1">王导演 · 07-15 开机 · 横店 · 32 集</div>
+            </div>
+            <div class="w-px h-16 bg-line"></div>
+            <div class="flex items-center gap-4">
+              <!-- 进度环 -->
+              <div class="relative w-16 h-16">
+                <svg class="progress-ring w-16 h-16" viewBox="0 0 36 36">
+                  <path d="M 18,2 a 16,16 0 1,1 0,32 a 16,16 0 1,1 0,-32" fill="none" stroke="#E4E4E7" stroke-width="3"/>
+                  <path d="M 18,2 a 16,16 0 1,1 0,32 a 16,16 0 1,1 0,-32" fill="none" stroke="#10B981" stroke-width="3" stroke-dasharray="90,100" stroke-linecap="round"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center text-[14px] font-bold">90%</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-muted">合规进度</div>
+                <div class="text-[12px] font-bold text-ok">18 / 20 已签</div>
+                <div class="text-[10px] text-danger mt-0.5">2 人待催</div>
+              </div>
+            </div>
+            <div class="ml-auto flex items-center gap-2">
+              <button class="mock-btn outline">
+                <i class="fa-solid fa-download text-[9px]"></i> 导出名单
+              </button>
+              <button class="mock-btn brand">
+                <i class="fa-solid fa-paper-plane text-[9px]"></i> 批量催签
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 筛选 + 表格 -->
+        <div class="px-6 pb-6">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="px-3 h-8 rounded-lg bg-ink text-white text-[11px] font-semibold flex items-center">全部 (20)</div>
+              <div class="px-3 h-8 rounded-lg hover:bg-bg2 text-[11px] font-medium flex items-center text-muted">未签 (2)</div>
+              <div class="px-3 h-8 rounded-lg hover:bg-bg2 text-[11px] font-medium flex items-center text-muted">已催签 (5)</div>
+              <div class="px-3 h-8 rounded-lg hover:bg-bg2 text-[11px] font-medium flex items-center text-muted">已签 (18)</div>
+            </div>
+            <div class="h-8 px-3 bg-bg2 rounded-lg flex items-center gap-2 text-[11px] text-muted">
+              <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+              搜索演员 / 手机号...
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-line bg-white overflow-hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:32px"><div class="check w-3.5 h-3.5"></div></th>
+                  <th>演员</th>
+                  <th>角色</th>
+                  <th>手机号</th>
+                  <th>意外险</th>
+                  <th>框架协议</th>
+                  <th>出工告知</th>
+                  <th>最后催签</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="check w-3.5 h-3.5"></div></td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="av w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-pink-500 text-white flex items-center justify-center text-[11px] font-bold" style="width:28px;height:28px">张</div>
+                      <div>
+                        <div class="font-semibold text-[12px]">张颜</div>
+                        <div class="text-[10px] text-muted">ACT_001</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold rounded">领衔主演</span></td>
+                  <td class="font-mono">199****8888</td>
+                  <td><span class="status-pill status-published">已购</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签 · v5.1</span></td>
+                  <td class="text-[11px] text-muted">—</td>
+                  <td>
+                    <button class="mock-btn outline" style="padding:4px 8px">查看</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="check w-3.5 h-3.5"></div></td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="av w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 text-white flex items-center justify-center text-[11px] font-bold" style="width:28px;height:28px">李</div>
+                      <div>
+                        <div class="font-semibold text-[12px]">李星然</div>
+                        <div class="text-[10px] text-muted">ACT_002</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] font-bold rounded">主演</span></td>
+                  <td class="font-mono">138****5678</td>
+                  <td><span class="status-pill status-published">已购</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签 · v5.1</span></td>
+                  <td class="text-[11px] text-muted">—</td>
+                  <td>
+                    <button class="mock-btn outline" style="padding:4px 8px">查看</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="check w-3.5 h-3.5"></div></td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="av w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-white flex items-center justify-center text-[11px] font-bold" style="width:28px;height:28px">王</div>
+                      <div>
+                        <div class="font-semibold text-[12px]">王芳</div>
+                        <div class="text-[10px] text-muted">ACT_003</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded">特约</span></td>
+                  <td class="font-mono">156****4321</td>
+                  <td><span class="status-pill status-published">已购</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签 · 极简</span></td>
+                  <td class="text-[11px] text-muted">—</td>
+                  <td>
+                    <button class="mock-btn outline" style="padding:4px 8px">查看</button>
+                  </td>
+                </tr>
+                <tr style="background:#FEF2F2">
+                  <td><div class="check on w-3.5 h-3.5"><i class="fa-solid fa-check text-[7px]"></i></div></td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="av w-7 h-7 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 text-white flex items-center justify-center text-[11px] font-bold" style="width:28px;height:28px">陈</div>
+                      <div>
+                        <div class="font-semibold text-[12px]">陈诺</div>
+                        <div class="text-[10px] text-muted">ACT_018</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 text-[10px] font-bold rounded">领衔主演</span></td>
+                  <td class="font-mono">177****9999</td>
+                  <td><span class="status-pill status-pending">待购</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签</span></td>
+                  <td><span class="st-dot danger"></span> <span class="text-[11px] text-danger font-semibold">未签</span></td>
+                  <td class="text-[11px] text-muted">2 小时前 · 1 次</td>
+                  <td>
+                    <button class="mock-btn brand" style="padding:4px 10px">
+                      <i class="fa-solid fa-bell text-[9px]"></i> 催签
+                    </button>
+                  </td>
+                </tr>
+                <tr style="background:#FEF2F2">
+                  <td><div class="check on w-3.5 h-3.5"><i class="fa-solid fa-check text-[7px]"></i></div></td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="av w-7 h-7 rounded-full bg-gradient-to-br from-orange-400 to-rose-500 text-white flex items-center justify-center text-[11px] font-bold" style="width:28px;height:28px">赵</div>
+                      <div>
+                        <div class="font-semibold text-[12px]">赵小棠</div>
+                        <div class="text-[10px] text-muted">ACT_019</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] font-bold rounded">主演</span></td>
+                  <td class="font-mono">186****2233</td>
+                  <td><span class="status-pill status-published">已购</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签</span></td>
+                  <td><span class="st-dot danger"></span> <span class="text-[11px] text-danger font-semibold">未签</span></td>
+                  <td class="text-[11px] text-muted">30 分钟前 · 2 次</td>
+                  <td>
+                    <button class="mock-btn brand" style="padding:4px 10px">
+                      <i class="fa-solid fa-bell text-[9px]"></i> 催签
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="check w-3.5 h-3.5"></div></td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <div class="av w-7 h-7 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 text-white flex items-center justify-center text-[11px] font-bold" style="width:28px;height:28px">林</div>
+                      <div>
+                        <div class="font-semibold text-[12px]">林墨白</div>
+                        <div class="text-[10px] text-muted">ACT_020</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="px-1.5 py-0.5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded">群演</span></td>
+                  <td class="font-mono">131****0086</td>
+                  <td><span class="status-pill status-published">已购</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签</span></td>
+                  <td><span class="st-dot ok"></span> <span class="text-[11px] text-ok font-semibold">已签 · 极简</span></td>
+                  <td class="text-[11px] text-muted">—</td>
+                  <td>
+                    <button class="mock-btn outline" style="padding:4px 8px">查看</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 批量操作栏 -->
+          <div class="mt-3 rounded-lg bg-ink text-white px-4 py-2.5 flex items-center gap-3 text-[12px]">
+            <div class="font-semibold">已选 2 人</div>
+            <div class="h-4 w-px bg-white/20"></div>
+            <button class="mock-btn brand">
+              <i class="fa-solid fa-paper-plane text-[9px]"></i> 批量催签
+            </button>
+            <button class="text-white/70 hover:text-white text-[11px] flex items-center gap-1">
+              <i class="fa-solid fa-file-export text-[9px]"></i> 导出已选
+            </button>
+            <div class="ml-auto text-white/60 text-[10px]">
+              <i class="fa-solid fa-info-circle text-[9px]"></i> 今日催签已用 1/3 次
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 快照 5: 熔断器 ============ -->
+  <div id="snapshot-interceptor" class="space-y-4 mb-10">
+    <div class="flex items-center gap-2">
+      <span class="text-[11px] font-mono font-bold text-brand">SNAPSHOT 05</span>
+      <span class="text-[14px] font-semibold">前置熔断器 · getCallSheetData</span>
+      <span class="text-[11px] text-muted">接口级强控制 · SQL 校验 ≤ 50ms · 未签拒绝返回</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+
+      <!-- 左：时序图 -->
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="flex gap-1.5">
+            <div class="browser-dot r"></div>
+            <div class="browser-dot y"></div>
+            <div class="browser-dot g"></div>
+          </div>
+          <div class="browser-url">
+            <i class="fa-solid fa-shield text-[9px] mr-2"></i>
+            时序图 · getCallSheetData interceptor
+          </div>
+        </div>
+        <div class="browser-body p-6" style="min-height:480px">
+          <h3 class="text-[14px] font-bold mb-1">拦截时序</h3>
+          <p class="text-[11px] text-muted mb-4">演员请求明日通告单 → 后端强制校验签署状态</p>
+
+          <div class="space-y-3">
+            <!-- 参与者 -->
+            <div class="grid grid-cols-4 gap-2 text-[10px] font-bold text-muted uppercase tracking-wider text-center">
+              <div>小程序</div>
+              <div>API Gateway</div>
+              <div>签署服务</div>
+              <div>DB</div>
+            </div>
+
+            <!-- 步骤 -->
+            <div class="space-y-2.5 mt-3">
+              <div class="flex items-center gap-2 text-[11px]">
+                <div class="w-5 h-5 rounded-full bg-ink text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">1</div>
+                <div class="flex-1">
+                  <div class="font-mono">GET /call-sheet?project=P_2026_007</div>
+                  <div class="text-[10px] text-muted">小程序请求明日通告单</div>
+                </div>
+                <div class="text-faint text-[10px]">→ API Gateway</div>
+              </div>
+
+              <div class="ml-2.5 border-l-2 border-brand pl-3 py-1">
+                <div class="flex items-center gap-2 text-[11px] mb-1">
+                  <i class="fa-solid fa-shield-halved text-brand"></i>
+                  <span class="font-bold">Interceptor 触发</span>
+                </div>
+                <div class="text-[10px] text-muted">API Gateway 在路由前检查 actor_id + project_id</div>
+              </div>
+
+              <div class="flex items-center gap-2 text-[11px]">
+                <div class="w-5 h-5 rounded-full bg-ink text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">2</div>
+                <div class="flex-1">
+                  <div class="font-mono">SELECT is_signed, signed_at, hash FROM t_project_actor WHERE actor_id = ? AND project_id = ?</div>
+                  <div class="text-[10px] text-muted">签署服务查 DB · 必须命中索引 idx_actor_project</div>
+                </div>
+                <div class="text-faint text-[10px]">→ DB</div>
+              </div>
+
+              <!-- 分支 -->
+              <div class="grid grid-cols-2 gap-3 mt-3">
+                <div class="rounded-lg border-2 border-ok bg-green-50/40 p-3">
+                  <div class="flex items-center gap-1.5 text-[11px] font-bold text-ok mb-1">
+                    <i class="fa-solid fa-check-circle"></i>
+                    is_signed = true
+                  </div>
+                  <div class="text-[10px] text-muted mb-2">签署完成，正常返回通告单</div>
+                  <div class="font-mono text-[10px] bg-white px-2 py-1 rounded border border-green-200">
+                    HTTP 200<br>
+                    { callSheet: {...}, safety_hash: "7f3a...b29e" }
+                  </div>
+                  <div class="text-[10px] text-muted mt-2">耗时 ~45ms</div>
+                </div>
+                <div class="rounded-lg border-2 border-danger bg-red-50/40 p-3">
+                  <div class="flex items-center gap-1.5 text-[11px] font-bold text-danger mb-1">
+                    <i class="fa-solid fa-ban"></i>
+                    is_signed = false
+                  </div>
+                  <div class="text-[10px] text-muted mb-2">拒绝返回，强制弹窗签署</div>
+                  <div class="font-mono text-[10px] bg-white px-2 py-1 rounded border border-red-200">
+                    HTTP 403<br>
+                    { code: 40301, msg: "请先签署出工安全协议", redirect: "/contract/read?type=safety" }
+                  </div>
+                  <div class="text-[10px] text-muted mt-2">耗时 ~12ms</div>
+                </div>
+              </div>
+
+              <div class="mt-3 rounded-lg bg-bg2 p-3">
+                <div class="text-[10px] font-bold text-muted uppercase tracking-wider mb-2">同步触发</div>
+                <div class="space-y-1.5 text-[10px]">
+                  <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-right text-brand"></i>
+                    <span class="text-muted">拒绝后小程序收到</span>
+                    <code class="code-chip">40301</code>
+                    <span class="text-muted">→ 弹窗「请先签署出工安全协议」+ 跳转签署页</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-right text-ok"></i>
+                    <span class="text-muted">通过后写入审计日志：</span>
+                    <code class="code-chip">t_call_sheet_log</code>
+                    <span class="text-muted">actor_id / project_id / timestamp</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：代码片段 -->
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="flex gap-1.5">
+            <div class="browser-dot r"></div>
+            <div class="browser-dot y"></div>
+            <div class="browser-dot g"></div>
+          </div>
+          <div class="browser-url">
+            <i class="fa-solid fa-code text-[9px] mr-2"></i>
+            github.com/juguanjia/backend/interceptors/call-sheet.ts
+          </div>
+        </div>
+        <div class="browser-body p-0" style="min-height:480px">
+          <div class="flex items-center justify-between px-4 h-9 border-b border-line bg-bg2">
+            <div class="flex items-center gap-2 text-[11px] font-mono text-muted">
+              <i class="fa-brands fa-github"></i>
+              <span>backend/interceptors/call-sheet.ts</span>
+              <span class="text-faint">·</span>
+              <span>main</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-muted">
+              <i class="fa-solid fa-code"></i> TypeScript
+            </div>
+          </div>
+          <div class="p-5 code-block text-[11px] leading-[1.8]" style="font-family:'JetBrains Mono',monospace">
+<div><span class="com">// 前置熔断器：未签出工安全协议，禁止返回通告单</span></div>
+<div><span class="key">import</span> { <span class="val">Context</span>, <span class="val">Next</span> } <span class="key">from</span> <span class="str">'koa'</span>;</div>
+<div><span class="key">import</span> { <span class="val">db</span> } <span class="key">from</span> <span class="str">'@/lib/db'</span>;</div>
+<div>&nbsp;</div>
+<div><span class="key">export async function</span> <span class="val">callSheetInterceptor</span>(</div>
+<div>  ctx: <span class="val">Context</span>, next: <span class="val">Next</span></div>
+<div>) {</div>
+<div>  <span class="key">const</span> { actor_id, project_id } = ctx.query;</div>
+<div>&nbsp;</div>
+<div>  <span class="com">// 强制 SQL 校验 · 必须命中索引 idx_actor_project</span></div>
+<div>  <span class="key">const</span> { rows: [{ is_signed }] } = <span class="key">await</span> <span class="val">db</span>.<span class="val">query</span>(`</div>
+<div>    <span class="key">SELECT</span></div>
+<div>      is_signed,</div>
+<div>      signed_at,</div>
+<div>      safety_hash</div>
+<div>    <span class="key">FROM</span> t_project_actor</div>
+<div>    <span class="key">WHERE</span> actor_id = ? <span class="key">AND</span> project_id = ?</div>
+<div>    <span class="key">LIMIT</span> <span class="num">1</span></div>
+<div>  `, [actor_id, project_id]);</div>
+<div>&nbsp;</div>
+<div>  <span class="com">// 未签 → 熔断 + 引导签署</span></div>
+<div>  <span class="key">if</span> (!is_signed) {</div>
+<div>    ctx.status = <span class="num">403</span>;</div>
+<div>    ctx.body = {</div>
+<div>      code: <span class="num">40301</span>,</div>
+<div>      msg: <span class="str">'请先签署出工安全协议'</span>,</div>
+<div>      redirect: <span class="str">`/contract/read?type=safety&project=${project_id}`</span></div>
+<div>    };</div>
+<div>    <span class="key">return</span>;  <span class="com">// 拦截，不进入下游</span></div>
+<div>  }</div>
+<div>&nbsp;</div>
+<div>  <span class="com">// 通过 → 写入审计日志</span></div>
+<div>  <span class="key">await</span> <span class="val">db</span>.<span class="val">query</span>(<span class="str">`</span></div>
+<div><span class="str">    INSERT INTO t_call_sheet_log</span></div>
+<div><span class="str">      (actor_id, project_id, accessed_at)</span></div>
+<div><span class="str">    VALUES (?, ?, NOW())</span></div>
+<div><span class="str">  `</span>, [actor_id, project_id]);</div>
+<div>&nbsp;</div>
+<div>  <span class="key">await</span> <span class="val">next</span>();</div>
+<div>}</div>
+<div>&nbsp;</div>
+<div><span class="com">// 性能：单条查询 ≤ 50ms</span></div>
+<div><span class="com">// 必须配合 idx_actor_project (actor_id, project_id) 索引</span></div>
+<div><span class="com">// §12 轻量化约束：底层仅 3 张表（t_template / t_binding_rule / t_signed_contract）</span></div>
+<div><span class="com">// §12.4 工时：编辑器 1.5d + 矩阵 1d + 台账 0.5d + 触发 1d + 熔断 0.5d + SDK 1d + 测试 1d ≈ 7.5d / 1 周</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 关键场景 -->
+    <div class="rounded-2xl bg-white border border-line p-8 shadow-card">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-[24px] font-extrabold tracking-tight">关键场景与熔断逻辑</h2>
+          <p class="text-[13px] text-muted mt-1">3 大模块的设计要点 + 5 类触发节点说明</p>
+        </div>
+        <span class="status-pill status-published"><i class="fa-solid fa-circle text-[5px]"></i> 与 PRD 对齐</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4">
+        <div class="rounded-xl border border-line p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg grad-purple text-white flex items-center justify-center font-bold text-[14px] flex-shrink-0">1</div>
+            <div>
+              <div class="text-[14px] font-bold">模板引擎 · 动静分离</div>
+              <div class="text-[11px] text-muted">法务一次配置永久复用</div>
+            </div>
+          </div>
+          <div class="space-y-2 text-[11px] text-muted">
+            <div>· <strong class="text-ink">WangEditor 富文本模板</strong>作为"静"的部分（法律条款不变）</div>
+            <div>· <strong class="text-ink">变量池</strong>作为"动"的部分（29 字段 5 大组）</div>
+            <div>· 法务在编辑器里只写一次 <code class="code-chip">{{演员真实姓名}}</code> 这种 placeholder</div>
+            <div>· 签署时由渲染引擎注入实际值</div>
+            <div>· 出海只需新建英文模板 + 翻译变量</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-line p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg grad-orange text-white flex items-center justify-center font-bold text-[14px] flex-shrink-0">2</div>
+            <div>
+              <div class="text-[14px] font-bold">触发引擎 · 2D 网格</div>
+              <div class="text-[11px] text-muted">统筹一次绑定全自动派单</div>
+            </div>
+          </div>
+          <div class="space-y-2 text-[11px] text-muted">
+            <div>· <strong class="text-ink">纵轴</strong>：10 个状态机节点（首次完善信息 / 筹备完成 / 入组前 7 天...）</div>
+            <div>· <strong class="text-ink">横轴</strong>：6 类人员标签（领衔主演 / 主演 / 群演 / 特约 / 制片 / 导演）</div>
+            <div>· 格子 = 自动派发的协议</div>
+            <div>· 默认推荐 + 可覆盖</div>
+            <div>· 触发器测试模式可模拟派发结果</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-line p-5">
+          <div class="flex items-start gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg grad-pink text-white flex items-center justify-center font-bold text-[14px] flex-shrink-0">3</div>
+            <div>
+              <div class="text-[14px] font-bold">台账 + 熔断</div>
+              <div class="text-[11px] text-muted">代码逻辑代替人工盯盘</div>
+            </div>
+          </div>
+          <div class="space-y-2 text-[11px] text-muted">
+            <div>· <strong class="text-ink">签署台账</strong>：项目出工合规进度条 + 一键催签</div>
+            <div>· <strong class="text-ink">getCallSheetData 熔断</strong>：未签拒绝返回 + 前端强制弹窗</div>
+            <div>· SQL 校验 ≤ 50ms（必须命中索引）</div>
+            <div>· 写入审计日志（actor_id / project_id / timestamp）</div>
+            <div>· 第三方 CA 适配层支持腾讯电子签 / e 签宝 / 法大大</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 变量元数据池速查 ============ -->
+  <div class="rounded-2xl bg-white border border-line p-8 shadow-card mb-10">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-[24px] font-extrabold tracking-tight">变量元数据池速查 · 5 大组 / 29 字段</h2>
+        <p class="text-[13px] text-muted mt-1">法务在编辑器里可拖拽的 placeholder 完整清单</p>
+      </div>
+      <span class="status-pill status-published"><i class="fa-solid fa-circle text-[5px]"></i> v5 完整版</span>
+    </div>
+
+    <div class="grid grid-cols-5 gap-3">
+      <div class="rounded-xl bg-bg2 p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg grad-purple text-white flex items-center justify-center text-[11px] font-bold">A</div>
+          <span class="text-[12px] font-bold">承制主体 · 5</span>
+        </div>
+        <div class="space-y-1">
+          <div class="var-chip">{{承制主体公司}}</div>
+          <div class="var-chip">{{承制主体法人}}</div>
+          <div class="var-chip">{{承制主体地址}}</div>
+          <div class="var-chip">{{承制主体统一信用代码}}</div>
+          <div class="var-chip">{{承制主体联系方式}}</div>
+        </div>
+      </div>
+      <div class="rounded-xl bg-bg2 p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg grad-pink text-white flex items-center justify-center text-[11px] font-bold">B</div>
+          <span class="text-[12px] font-bold">演员 · 8</span>
+        </div>
+        <div class="space-y-1">
+          <div class="var-chip">{{演员真实姓名}}</div>
+          <div class="var-chip">{{演员艺名}}</div>
+          <div class="var-chip">{{演员身份证号}}</div>
+          <div class="var-chip">{{演员手机号}}</div>
+          <div class="var-chip">{{演员类型标签}}</div>
+          <div class="var-chip">{{演员紧急联系人}}</div>
+          <div class="var-chip">{{演员银行账户}}</div>
+        </div>
+      </div>
+      <div class="rounded-xl bg-bg2 p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg grad-orange text-white flex items-center justify-center text-[11px] font-bold">C</div>
+          <span class="text-[12px] font-bold">项目 · 8</span>
+        </div>
+        <div class="space-y-1">
+          <div class="var-chip">{{项目名称}}</div>
+          <div class="var-chip">{{项目编号}}</div>
+          <div class="var-chip">{{项目预计开机时间}}</div>
+          <div class="var-chip">{{项目预计杀青时间}}</div>
+          <div class="var-chip">{{项目拍摄地}}</div>
+          <div class="var-chip">{{项目集数}}</div>
+          <div class="var-chip">{{项目预计天数}}</div>
+          <div class="var-chip">{{项目风险标签}}</div>
+        </div>
+      </div>
+      <div class="rounded-xl bg-bg2 p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg bg-ink text-white flex items-center justify-center text-[11px] font-bold">D</div>
+          <span class="text-[12px] font-bold">剧组人员 · 5</span>
+        </div>
+        <div class="space-y-1">
+          <div class="var-chip">{{导演姓名}}</div>
+          <div class="var-chip">{{制片人姓名}}</div>
+          <div class="var-chip">{{统筹姓名}}</div>
+          <div class="var-chip">{{剧组联系电话}}</div>
+          <div class="var-chip">{{剧组紧急联系人}}</div>
+        </div>
+      </div>
+      <div class="rounded-xl bg-bg2 p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-7 h-7 rounded-lg bg-danger text-white flex items-center justify-center text-[11px] font-bold">E</div>
+          <span class="text-[12px] font-bold">风险标签 · 3</span>
+        </div>
+        <div class="space-y-1">
+          <div class="var-chip">{{项目风险等级}}</div>
+          <div class="var-chip">{{项目风险标签列表}}</div>
+          <div class="var-chip">{{风险应对措施}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 快速入口 ============ -->
+<section class="px-8 max-w-[1480px] mx-auto mb-20">
+  <div class="grid grid-cols-4 gap-4">
+    <a href="../docs/prd-contract-admin.md" class="rounded-xl bg-white border border-line p-4 hover:border-ink transition">
+      <i class="fa-regular fa-file-lines text-[18px] text-brand mb-2"></i>
+      <div class="text-[13px] font-bold mb-0.5">完整 PRD</div>
+      <div class="text-[10px] text-muted">13 章节 · 字段 / 异常 / 状态机 / 埋点</div>
+    </a>
+    <a href="landing.html" class="rounded-xl bg-white border border-line p-4 hover:border-ink transition">
+      <i class="fa-solid fa-house text-[18px] text-brand mb-2"></i>
+      <div class="text-[13px] font-bold mb-0.5">v1.1 落地页</div>
+      <div class="text-[10px] text-muted">演员库 + 演员端小程序</div>
+    </a>
+    <a href="mini-app.html" class="rounded-xl bg-white border border-line p-4 hover:border-ink transition">
+      <i class="fa-solid fa-mobile-screen text-[18px] text-brand mb-2"></i>
+      <div class="text-[13px] font-bold mb-0.5">演员端小程序</div>
+      <div class="text-[10px] text-muted">10 个屏幕 + 2 个 modal</div>
+    </a>
+    <a href="#module-arch" class="rounded-xl bg-white border border-line p-4 hover:border-ink transition">
+      <i class="fa-solid fa-arrow-up text-[18px] text-brand mb-2"></i>
+      <div class="text-[13px] font-bold mb-0.5">回到顶部</div>
+      <div class="text-[10px] text-muted">3 大核心模块架构</div>
+    </a>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t border-line py-10 px-8 bg-white">
+  <div class="max-w-[1480px] mx-auto flex items-center justify-between text-[11px] text-muted">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-lg bg-ink flex items-center justify-center">
+        <i class="fa-solid fa-file-contract text-white text-[10px]"></i>
+      </div>
+      <span>剧管家 · 声明/协议管理 · Template Engine & Trigger · v1.0.0</span>
+    </div>
+    <div>© 2026 剧管家 · 短剧剧组管理平台</div>
+  </div>
+</footer>
+
+</body>
+</html>

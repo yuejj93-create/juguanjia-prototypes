@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · 灵感编辑</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47', 'brand-soft': '#FFD4A3', 'brand-deep': '#E5563A',
+        ink: '#1A1A1A', 'ink-2': '#6B6B6B', 'ink-3': '#9B9B9B',
+        paper: '#F5F2EC',         'paper-2': '#E8E4DC', 'paper-3': '#FAF8F3',
+        moss: '#3DA46A', honey: '#E8A33D',
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #F5F2EC; margin: 0; width: 375px; min-height: 812px; }
+  .status-bar { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+  .home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #1A1A1A; border-radius: 3px; z-index: 100; }
+  .nav-blur { background: rgba(245,242,236,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(26,26,26,0.04); }
+  .field { background: white; border-radius: 16px; padding: 14px 16px; }
+  .field-label { font-size: 11px; font-weight: 600; color: #6B6B6B; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .field-input { font-size: 15px; color: #1A1A1A; line-height: 1.5; border: none; outline: none; width: 100%; background: transparent; resize: none; font-family: inherit; }
+  .tag { font-size: 11px; padding: 6px 12px; border-radius: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+  .btn-primary { background: #FF6B47; color: white; border-radius: 14px; padding: 14px 20px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border: none; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-ghost { background: white; color: #1A1A1A; border-radius: 14px; padding: 14px 20px; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border: none; }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<div class="nav-blur sticky top-0 z-40">
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[12px]"></i><i class="fa-solid fa-wifi text-[12px]"></i><i class="fa-solid fa-battery-full text-[14px]"></i></span>
+  </div>
+  <div class="px-4 pt-1 pb-3 flex items-center justify-between">
+    <button class="text-ink-2 text-sm font-medium" onclick="location.href='detail.html'">取消</button>
+    <h2 class="text-base font-bold text-ink">编辑</h2>
+    <button class="text-brand text-sm font-semibold">完成</button>
+  </div>
+</div>
+
+<!-- Content -->
+<div class="px-5 pt-5 pb-32">
+
+  <!-- Image (read-only preview) -->
+  <div class="relative mb-4">
+    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80" class="w-full h-48 object-cover rounded-2xl" style="box-shadow: 0 4px 12px rgba(26,26,26,0.06);" alt="">
+    <div class="absolute top-3 right-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-full text-[10px] font-medium text-ink flex items-center gap-1">
+      <i class="fa-solid fa-image text-[9px]"></i> 原始图片
+    </div>
+  </div>
+
+  <!-- Main text field -->
+  <div class="field mb-4">
+    <div class="field-label">主要想法</div>
+    <textarea class="field-input" rows="3">光穿过百叶窗打在旧木桌上的颗粒感，那种时间的重量。</textarea>
+  </div>
+
+  <!-- Note field -->
+  <div class="field mb-4">
+    <div class="field-label">我的补充</div>
+    <textarea class="field-input" rows="4" placeholder="想到什么就写什么...">这种颗粒感是物理的，也是时间的。
+想起小时候在奶奶家，下午 3 点的光总是温吞的，
+它把整个房间变成了琥珀色。</textarea>
+  </div>
+
+  <!-- Tags field -->
+  <div class="field mb-4">
+    <div class="flex items-center justify-between mb-3">
+      <div class="field-label !mb-0">主题标签</div>
+      <button class="text-[10px] text-brand font-semibold flex items-center gap-1">
+        <i class="fa-solid fa-arrows-rotate"></i> AI 重新识别
+      </button>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <span class="tag" style="background: #FFE8D4; color: #E5563A;">#摄影 <i class="fa-solid fa-xmark text-[9px] cursor-pointer"></i></span>
+      <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#日常 <i class="fa-solid fa-xmark text-[9px] cursor-pointer"></i></span>
+      <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#光影 <i class="fa-solid fa-xmark text-[9px] cursor-pointer"></i></span>
+      <span class="tag" style="background: #E8E4DC; color: #1A1A1A;">#怀旧 <i class="fa-solid fa-xmark text-[9px] cursor-pointer"></i></span>
+      <span class="tag" style="background: white; color: #1A1A1A; border: 1px dashed #9B9B9B;"><i class="fa-solid fa-plus text-[9px]"></i> 添加</span>
+    </div>
+  </div>
+
+  <!-- Mood -->
+  <div class="field mb-4">
+    <div class="field-label">心情</div>
+    <div class="flex gap-2.5">
+      <button class="w-11 h-11 rounded-full bg-brand-soft flex items-center justify-center text-xl" style="box-shadow: 0 0 0 2px #FF6B47;">🌿</button>
+      <button class="w-11 h-11 rounded-full bg-white flex items-center justify-center text-xl">☀️</button>
+      <button class="w-11 h-11 rounded-full bg-white flex items-center justify-center text-xl">🌙</button>
+      <button class="w-11 h-11 rounded-full bg-white flex items-center justify-center text-xl">🌧</button>
+      <button class="w-11 h-11 rounded-full bg-white flex items-center justify-center text-xl">⚡</button>
+      <button class="w-11 h-11 rounded-full bg-white flex items-center justify-center text-xl">🌊</button>
+    </div>
+  </div>
+
+  <!-- Date & visibility -->
+  <div class="field mb-4">
+    <div class="flex items-center justify-between py-2">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-paper-2 flex items-center justify-center">
+          <i class="fa-regular fa-calendar text-ink-2 text-xs"></i>
+        </div>
+        <div>
+          <p class="text-[13px] text-ink font-medium">日期</p>
+          <p class="text-[10px] text-ink-3">2026 年 7 月 1 日 14:32</p>
+        </div>
+      </div>
+      <i class="fa-solid fa-chevron-right text-ink-3 text-xs"></i>
+    </div>
+    <div class="border-t" style="border-color: rgba(26,26,26,0.05);"></div>
+    <div class="flex items-center justify-between py-2">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-paper-2 flex items-center justify-center">
+          <i class="fa-solid fa-lock text-ink-2 text-xs"></i>
+        </div>
+        <div>
+          <p class="text-[13px] text-ink font-medium">可见性</p>
+          <p class="text-[10px] text-ink-3">仅自己</p>
+        </div>
+      </div>
+      <i class="fa-solid fa-chevron-right text-ink-3 text-xs"></i>
+    </div>
+  </div>
+
+  <!-- Delete (danger) -->
+  <button class="w-full bg-white rounded-2xl py-4 text-honey font-semibold text-sm flex items-center justify-center gap-2 mt-2">
+    <i class="fa-regular fa-trash-can"></i> 删除这条灵感
+  </button>
+
+</div>
+
+<!-- Bottom action -->
+<div class="fixed bottom-0 left-0 right-0 px-5 py-4 z-30" style="width: 375px; background: rgba(245,242,236,0.85); backdrop-filter: blur(20px); border-top: 1px solid rgba(26,26,26,0.05);">
+  <button class="btn-primary w-full">
+    <i class="fa-solid fa-check text-xs"></i> 保存修改
+  </button>
+</div>
+
+<div class="home-indicator"></div>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光 · PRD 移动端原型预览</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF6B47',
+        'brand-soft': '#FFD4A3',
+        'brand-deep': '#E5563A',
+        ink: '#1A1A1A',
+        'ink-2': '#6B6B6B',
+        'ink-3': '#9B9B9B',
+        paper: '#F5F2EC',
+        'paper-2': '#E8E4DC',
+        'paper-3': '#FAF8F3',
+        moss: '#3DA46A',
+        honey: '#E8A33D',
+      },
+      fontFamily: {
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"PingFang SC"', 'system-ui', 'sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style>
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif; background: #F5F2EC; color: #1A1A1A; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: rgba(26,26,26,0.15); border-radius: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* Phone */
+  .phone-frame {
+    width: 375px;
+    height: 812px;
+    border-radius: 50px;
+    background: #1a1a1a;
+    padding: 12px;
+    box-shadow:
+      inset 0 0 0 1.5px #2a2a2a,
+      0 30px 60px -10px rgba(26,26,26,0.4),
+      0 18px 36px -18px rgba(26,26,26,0.3);
+    position: relative;
+  }
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 38px;
+    overflow: hidden;
+    background: #F5F2EC;
+    position: relative;
+  }
+  .phone-screen iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+  .dynamic-island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 32px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .side-button {
+    position: absolute;
+    background: #2a2a2a;
+    border-radius: 2px;
+  }
+  .side-button.left-top { left: -2px; top: 120px; width: 2px; height: 30px; }
+  .side-button.left-mid { left: -2px; top: 170px; width: 2px; height: 60px; }
+  .side-button.left-bot { left: -2px; top: 250px; width: 2px; height: 60px; }
+  .side-button.right { right: -2px; top: 180px; width: 2px; height: 90px; }
+
+  /* Thumbnails */
+  .thumbnail {
+    width: 165px;
+    height: 357px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #F5F2EC;
+    border: 2px solid transparent;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(26,26,26,0.06);
+    position: relative;
+  }
+  .thumbnail iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    transform-origin: top left;
+    pointer-events: none;
+  }
+  .thumbnail:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(26,26,26,0.12);
+  }
+  .thumbnail.active {
+    border-color: #FF6B47;
+    box-shadow: 0 16px 36px rgba(255,107,71,0.24);
+  }
+  .thumbnail-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+    color: white;
+    padding: 24px 10px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+
+  /* Nav */
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    color: #6B6B6B;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .nav-item:hover {
+    background: rgba(26,26,26,0.04);
+    color: #1A1A1A;
+  }
+  .nav-item.active {
+    background: #1A1A1A;
+    color: #FAF8F3;
+  }
+  .nav-item.active i { color: #FF6B47; }
+
+  /* Btn */
+  .btn-primary {
+    background: #FF6B47;
+    color: white;
+    border-radius: 12px;
+    padding: 14px 28px;
+    font-weight: 600;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(255,107,71,0.24);
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary:hover {
+    background: #E5563A;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px rgba(255,107,71,0.32);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(26,26,26,0.05);
+    color: #1A1A1A;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Hero -->
+  <div class="relative overflow-hidden">
+    <!-- Decorative orbs -->
+    <div class="absolute top-0 right-0 w-[600px] h-[600px] rounded-full opacity-30 blur-3xl" style="background: radial-gradient(circle, #FFD4A3 0%, transparent 70%);"></div>
+    <div class="absolute top-40 left-0 w-[400px] h-[400px] rounded-full opacity-20 blur-3xl" style="background: radial-gradient(circle, #FF6B47 0%, transparent 70%);"></div>
+
+    <div class="relative max-w-7xl mx-auto px-8 pt-14 pb-10">
+      <div class="flex items-center gap-3 mb-8 fade-up">
+        <div class="w-10 h-10 rounded-2xl bg-ink flex items-center justify-center" style="box-shadow: 0 8px 24px rgba(26,26,26,0.15);">
+          <i class="fa-solid fa-sparkles text-brand text-base"></i>
+        </div>
+        <span class="text-ink-2 text-sm font-medium tracking-wider">SHIGUANG · PRD v0.1</span>
+      </div>
+
+      <div class="flex items-end justify-between flex-wrap gap-6 mb-10">
+        <div class="fade-up delay-1">
+          <h1 class="text-7xl font-bold text-ink mb-4 tracking-tight" style="font-feature-settings: 'ss01'; letter-spacing: -0.03em;">拾光</h1>
+          <p class="text-2xl text-ink-2 max-w-xl leading-relaxate" style="font-weight: 300; line-height: 1.5;">别让灵感，在你打字的几秒钟里悄悄溜走。</p>
+          <div class="flex items-center gap-3 mt-6">
+            <span class="badge"><i class="fa-solid fa-mobile-screen text-[10px]"></i> 移动端优先</span>
+            <span class="badge"><i class="fa-solid fa-layer-group text-[10px]"></i> 11 个页面</span>
+            <span class="badge"><i class="fa-solid fa-ruler text-[10px]"></i> 375 × 812</span>
+          </div>
+        </div>
+
+        <div class="fade-up delay-2 text-right">
+          <button class="btn-primary" onclick="document.getElementById('phone-iframe').src='pages/home.html'; selectPage('home', document.querySelector('[data-page=home]')); document.getElementById('stage').scrollIntoView({behavior:'smooth', block:'center'});">
+            <i class="fa-solid fa-play text-xs"></i>
+            进入主流程演示
+          </button>
+          <p class="text-xs text-ink-3 mt-3">点击下方任一缩略图即可切换演示页</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Stage -->
+  <div id="stage" class="max-w-7xl mx-auto px-8 pb-24">
+    <div class="flex gap-10 items-start justify-center flex-wrap lg:flex-nowrap">
+
+      <!-- Left nav -->
+      <div class="w-full lg:w-56 flex-shrink-0 fade-up delay-2">
+        <div class="sticky top-6">
+          <p class="text-[11px] font-semibold text-ink-3 uppercase tracking-widest mb-4 px-3">PAGE INDEX</p>
+          <div class="space-y-1" id="nav-list">
+            <!-- generated by JS -->
+          </div>
+
+          <div class="mt-8 p-4 rounded-2xl" style="background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%); color: #FAF8F3;">
+            <div class="flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-circle-info text-brand text-xs"></i>
+              <span class="text-xs font-semibold tracking-wider">设计规范</span>
+            </div>
+            <p class="text-[11px] leading-relaxed" style="color: rgba(250,248,243,0.7);">暖中性色 + 落日橙强调<br>iOS 18 圆角与毛玻璃<br>SF Pro / PingFang</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center stage -->
+      <div class="flex-1 flex flex-col items-center fade-up delay-3">
+        <div class="relative">
+          <div class="phone-frame">
+            <div class="side-button left-top"></div>
+            <div class="side-button left-mid"></div>
+            <div class="side-button left-bot"></div>
+            <div class="side-button right"></div>
+            <div class="phone-screen">
+              <div class="dynamic-island"></div>
+              <iframe id="phone-iframe" src="pages/onboarding.html"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center gap-3">
+          <p id="page-label" class="text-ink font-semibold text-sm">启动引导</p>
+          <span class="text-ink-3 text-xs">·</span>
+          <p id="page-filename" class="text-ink-3 text-xs font-mono">onboarding.html</p>
+        </div>
+      </div>
+
+      <!-- Right: details -->
+      <div class="w-full lg:w-72 flex-shrink-0 fade-up delay-4">
+        <div class="sticky top-6">
+          <p class="text-[11px] font-semibold text-ink-3 uppercase tracking-widest mb-4 px-3">CURRENT PAGE</p>
+          <div id="page-detail" class="bg-white rounded-2xl p-5" style="box-shadow: 0 4px 24px rgba(26,26,26,0.06);">
+            <!-- generated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thumbnails -->
+    <div class="mt-20">
+      <div class="flex items-end justify-between mb-6 flex-wrap gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-ink mb-1" style="letter-spacing: -0.02em;">所有页面</h2>
+          <p class="text-sm text-ink-2">点击任意缩略图，在主屏中预览</p>
+        </div>
+        <div class="text-xs text-ink-3 font-mono">11 pages · mobile</div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5" id="thumbnail-grid">
+        <!-- generated by JS -->
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-24 pt-10 border-t" style="border-color: rgba(26,26,26,0.08);">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-lg bg-ink flex items-center justify-center">
+            <i class="fa-solid fa-sparkles text-brand text-xs"></i>
+          </div>
+          <span class="text-sm text-ink-2">拾光 PRD Prototype · v0.1 · 2026-07-01</span>
+        </div>
+        <p class="text-xs text-ink-3">Tech: HTML5 · Tailwind CDN · Vanilla JS · FontAwesome 6 · Unsplash</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+const pages = [
+  { id: 'onboarding', name: '启动引导', file: 'pages/onboarding.html', icon: 'fa-rocket', desc: '首次启动的 3 页引导，含主题偏好选择。', group: 'Onboarding' },
+  { id: 'empty',      name: '空状态',   file: 'pages/empty.html',      icon: 'fa-feather', desc: '时间线为空时的引导态，引导用户拾起第一束光。', group: 'Onboarding' },
+  { id: 'home',       name: '首页 · 时间线', file: 'pages/home.html', icon: 'fa-stream', desc: '瀑布流展示所有灵感，按时间倒序，右下角 FAB 快速捕捉。', group: 'Main' },
+  { id: 'capture',    name: '快速捕捉', file: 'pages/capture.html',    icon: 'fa-bolt', desc: '4 种录入方式：文字/图片/链接/语音，AI 自动生成标签。', group: 'Main' },
+  { id: 'detail',     name: '灵感详情', file: 'pages/detail.html',     icon: 'fa-book-open', desc: '沉浸式阅读，单条灵感的查看/编辑/删除/分享入口。', group: 'Main' },
+  { id: 'edit',       name: '灵感编辑', file: 'pages/edit.html',       icon: 'fa-pen-to-square', desc: '保留原始内容，可补充笔记，AI 重新打标签。', group: 'Main' },
+  { id: 'calendar',   name: '回顾日历', file: 'pages/calendar.html',   icon: 'fa-calendar', desc: '月历视图 + 当日时间线，按天回看自己。', group: 'Discover' },
+  { id: 'tag',        name: '主题图谱', file: 'pages/tag.html',        icon: 'fa-diagram-project', desc: '标签云，高频主题字号更大。', group: 'Discover' },
+  { id: 'tag-detail', name: '标签详情', file: 'pages/tag-detail.html', icon: 'fa-tag', desc: '单标签下所有灵感按时间倒序。', group: 'Discover' },
+  { id: 'search',     name: '全局搜索', file: 'pages/search.html',     icon: 'fa-magnifying-glass', desc: '跨文字/标签/链接的全文搜索。', group: 'Discover' },
+  { id: 'profile',    name: '我的',     file: 'pages/profile.html',    icon: 'fa-user', desc: '个人统计、设置、灵感总数。', group: 'Me' },
+];
+
+const groups = ['Onboarding', 'Main', 'Discover', 'Me'];
+
+// Build nav
+const navList = document.getElementById('nav-list');
+groups.forEach(g => {
+  const heading = document.createElement('p');
+  heading.className = 'text-[10px] font-semibold text-ink-3 uppercase tracking-widest mt-4 mb-2 px-3';
+  heading.textContent = g;
+  navList.appendChild(heading);
+  pages.filter(p => p.group === g).forEach(p => {
+    const a = document.createElement('a');
+    a.href = '#';
+    a.className = 'nav-item';
+    a.dataset.page = p.id;
+    a.innerHTML = `<i class="fa-solid ${p.icon} w-4 text-center"></i><span>${p.name}</span>`;
+    a.onclick = (e) => { e.preventDefault(); selectPage(p.id, a); };
+    navList.appendChild(a);
+  });
+});
+
+// Build thumbnails
+const grid = document.getElementById('thumbnail-grid');
+pages.forEach((p, i) => {
+  const div = document.createElement('div');
+  div.className = 'thumbnail';
+  div.dataset.page = p.id;
+  if (p.id === 'onboarding') div.classList.add('active');
+  div.innerHTML = `<iframe src="${p.file}" loading="lazy"></iframe><div class="thumbnail-label">${String(i+1).padStart(2,'0')} · ${p.name}</div>`;
+  div.onclick = () => selectPage(p.id, div);
+  grid.appendChild(div);
+});
+
+// Build right detail
+function renderDetail(p) {
+  const idx = pages.indexOf(p);
+  const el = document.getElementById('page-detail');
+  el.innerHTML = `
+    <div class="flex items-center gap-3 mb-3">
+      <div class="w-9 h-9 rounded-xl bg-paper-2 flex items-center justify-center">
+        <i class="fa-solid ${p.icon} text-ink text-sm"></i>
+      </div>
+      <div>
+        <p class="text-[10px] text-ink-3 font-mono">PAGE ${String(idx+1).padStart(2,'0')} / ${String(pages.length).padStart(2,'0')}</p>
+        <p class="text-sm font-semibold text-ink">${p.name}</p>
+      </div>
+    </div>
+    <p class="text-xs text-ink-2 leading-relaxed mb-4">${p.desc}</p>
+    <div class="pt-3 border-t" style="border-color: rgba(26,26,26,0.06);">
+      <p class="text-[10px] text-ink-3 font-mono mb-1">FILE</p>
+      <p class="text-xs text-ink-2 font-mono">prototype/${p.file}</p>
+    </div>
+  `;
+}
+
+function selectPage(id, el) {
+  const p = pages.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('phone-iframe').src = p.file;
+  document.getElementById('page-label').textContent = p.name;
+  document.getElementById('page-filename').textContent = p.file;
+  renderDetail(p);
+  // update nav active
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll(`.nav-item[data-page="${id}"]`).forEach(n => n.classList.add('active'));
+  // update thumb active
+  document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll(`.thumbnail[data-page="${id}"]`).forEach(t => t.classList.add('active'));
+}
+
+// init
+selectPage('onboarding', null);
+</script>
+</body>
+</html>

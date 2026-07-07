@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>剧管家 · 设计系统 · 落地页</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { brand:'#F59E0B', ink:'#18181B', muted:'#71717A', faint:'#A1A1AA', line:'#E4E4E7', bg:'#FAFAF9', bg2:'#F4F4F5' },
+            fontFamily: {
+              sans: ['Inter','Noto Sans SC','-apple-system','system-ui','sans-serif'],
+              mono: ['JetBrains Mono','SF Mono','monospace'],
+            },
+            boxShadow: { soft:'0 1px 2px rgba(24,24,27,.04), 0 4px 12px rgba(24,24,27,.04)', pop:'0 4px 8px rgba(24,24,27,.06), 0 20px 40px rgba(24,24,27,.10)', card:'0 1px 2px rgba(24,24,27,.04), 0 8px 24px rgba(24,24,27,.06)' }
+          }
+        }
+      }
+    </script>
+    <style>
+      html,body { font-family:'Inter','Noto Sans SC',-apple-system,system-ui,sans-serif; background:#FAFAF9; color:#18181B; }
+      ::-webkit-scrollbar { width:10px; height:10px; }
+      ::-webkit-scrollbar-thumb { background:#E4E4E7; border-radius:999px; border:2px solid #FAFAF9; }
+      ::-webkit-scrollbar-thumb:hover { background:#A1A1AA; }
+      img { background:#F4F4F5; }
+      .hairline { box-shadow: inset 0 0 0 1px rgba(228,228,231,1); }
+      @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+      .fade-up { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+
+      /* code block */
+      .code-block { font-family:'JetBrains Mono','SF Mono',monospace; font-size:12px; line-height:1.7; }
+      .code-block .key { color:#7c3aed; }
+      .code-block .val { color:#059669; }
+      .code-block .com { color:#a1a1aa; font-style:italic; }
+      .code-block .str { color:#b45309; }
+
+      /* nav active */
+      .nav-link.active { background:#18181B; color:#fff; }
+      .nav-link.active i { color:#F59E0B; }
+
+      /* smooth scroll */
+      html { scroll-behavior: smooth; }
+
+      /* version pill */
+      .ver-pill { background: linear-gradient(135deg, #F59E0B 0%, #EC4899 100%); }
+
+      /* status dot */
+      .status-dot { position: relative; }
+      .status-dot::after { content:''; position:absolute; right:-4px; top:-4px; width:8px; height:8px; background:#10b981; border-radius:999px; border:2px solid white; }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+<!-- ============ TOPBAR ============ -->
+<header class="sticky top-0 z-50 bg-white/85 backdrop-blur-xl border-b border-line">
+  <div class="flex items-center h-16 px-8">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 w-[260px] shrink-0">
+      <a href="landing.html" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-ink flex items-center justify-center shadow-pop">
+          <i class="fa-solid fa-clapperboard text-white text-base"></i>
+        </div>
+        <div>
+          <div class="font-bold text-[15px] tracking-tight leading-tight">剧管家</div>
+          <div class="text-[10px] text-muted leading-tight">Design System · Landing</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Center nav -->
+    <div class="flex-1 flex items-center justify-center gap-1">
+      <a href="#module-actor-library" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-ink flex items-center gap-2"><i class="fa-solid fa-users text-[11px] text-muted"></i>演员库</a>
+      <a href="mini-app.html" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-mobile-screen text-[11px]"></i>演员端小程序</a>
+      <a href="contract-admin.html" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-file-contract text-[11px]"></i>协议管理<span class="px-1.5 h-4 bg-emerald-100 text-emerald-700 text-[9px] font-bold rounded inline-flex items-center ml-1">NEW</span></a>
+      <a href="#module-projects" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-clapperboard text-[11px]"></i>剧组管理</a>
+      <a href="#module-schedule" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-regular fa-calendar text-[11px]"></i>演员档期</a>
+      <a href="#changelog" class="px-4 h-9 rounded-lg hover:bg-bg2 text-[13px] font-medium text-muted flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-[11px]"></i>Changelog</a>
+    </div>
+
+    <!-- Right -->
+    <div class="flex items-center gap-2">
+      <!-- version switcher -->
+      <div class="relative">
+        <button onclick="toggleVerDropdown()" class="h-9 px-3 bg-bg2 hover:bg-line/60 rounded-lg text-[12px] font-semibold flex items-center gap-2 transition">
+          <span class="ver-pill text-white px-1.5 h-5 rounded text-[10px] font-bold flex items-center">v1.2.0</span>
+          <span>当前</span>
+          <i class="fa-solid fa-chevron-down text-[9px] text-muted"></i>
+        </button>
+        <div id="verDropdown" class="hidden absolute right-0 top-11 w-72 bg-white rounded-2xl shadow-pop hairline py-2 z-10">
+          <div class="px-4 py-2 text-[10px] uppercase tracking-wider text-faint font-bold">版本历史</div>
+          <a href="#" class="flex items-center gap-3 px-4 py-2.5 hover:bg-bg2 transition">
+            <span class="ver-pill text-white px-1.5 h-5 rounded text-[10px] font-bold flex items-center">v1.2.0</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[13px] font-semibold">当前版本</div>
+              <div class="text-[11px] text-muted">新增声明/协议管理 · 5 个 mock · WangEditor v5</div>
+            </div>
+            <i class="fa-solid fa-check text-emerald-500"></i>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-4 py-2.5 hover:bg-bg2 transition opacity-70">
+            <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center">v1.1.0</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[13px] font-semibold">演员端小程序</div>
+              <div class="text-[11px] text-muted">10 个屏幕 · 5 分钟合规闭环</div>
+            </div>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-4 py-2.5 hover:bg-bg2 transition opacity-70">
+            <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center">v1.0.0</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[13px] font-semibold">PC 端完整版</div>
+              <div class="text-[11px] text-muted">Behance profile card hover · 圆头像居中 · 5 个 tab</div>
+            </div>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-4 py-2.5 hover:bg-bg2 transition opacity-70">
+            <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center">v0.9.0</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[13px] font-semibold">演员档期 tab</div>
+              <div class="text-[11px] text-muted">替换试镜日程 · 隐私脱敏日历</div>
+            </div>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-4 py-2.5 hover:bg-bg2 transition opacity-70">
+            <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center">v0.8.0</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[13px] font-semibold">基础原型</div>
+              <div class="text-[11px] text-muted">列表 / 详情 / 对比三页面</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <a href="index.html" class="h-9 px-4 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center gap-2 transition active:scale-95">
+        <i class="fa-solid fa-arrow-right text-[10px]"></i>进入主原型
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="px-8 pt-16 pb-12 fade-up">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-12 gap-8 items-end">
+      <div class="col-span-12 lg:col-span-8">
+        <div class="inline-flex items-center gap-2 px-3 h-7 bg-white border border-line rounded-full text-[11px] font-semibold mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          v1.2.0 · 2026-07-05 已发布
+          <span class="w-px h-3 bg-line mx-1"></span>
+          <span class="text-muted">3 个模块页 · 23 个 mock · 29 变量字段</span>
+        </div>
+        <h1 class="text-5xl font-bold tracking-tight leading-[1.1]">
+          剧管家<br/>
+          <span class="bg-gradient-to-r from-amber-500 via-rose-500 to-violet-500 bg-clip-text text-transparent">短剧剧组管理后台</span>
+        </h1>
+        <p class="mt-5 text-[15px] text-muted leading-relaxed max-w-2xl">
+          管理演员档案、关联剧组角色、登记演出单价与档期，支撑导演选角决策。本页面是整个原型的<strong>设计系统入口</strong>——每个业务模块都有自己的独立原型页 + PRD，点 nav 里的入口进去。
+        </p>
+        <div class="mt-7 flex items-center gap-3 flex-wrap">
+          <a href="index.html" class="h-12 px-6 bg-ink hover:bg-zinc-800 text-white rounded-xl text-[14px] font-semibold flex items-center gap-2 transition active:scale-95 shadow-pop">
+            <i class="fa-solid fa-play text-[11px]"></i>进入主原型
+          </a>
+          <a href="../docs/prd.md" class="h-12 px-6 bg-white border border-line hover:bg-bg2 text-ink rounded-xl text-[14px] font-semibold flex items-center gap-2 transition">
+            <i class="fa-regular fa-file-lines text-[12px]"></i>查看完整 PRD
+          </a>
+          <a href="#changelog" class="h-12 px-5 text-muted hover:text-ink text-[14px] font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-clock-rotate-left text-[12px]"></i>v1.2.0 更新内容
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="col-span-12 lg:col-span-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+            <div class="flex items-center gap-2 text-[11px] text-muted"><i class="fa-solid fa-users text-[10px]"></i>演员</div>
+            <div class="mt-2 text-2xl font-bold tracking-tight">1,640</div>
+            <div class="mt-1 text-[10px] text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up text-[7px]"></i> 本月 +86</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+            <div class="flex items-center gap-2 text-[11px] text-muted"><i class="fa-solid fa-clapperboard text-[10px]"></i>剧组</div>
+            <div class="mt-2 text-2xl font-bold tracking-tight">32</div>
+            <div class="mt-1 text-[10px] text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up text-[7px]"></i> 本月 +5</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+            <div class="flex items-center gap-2 text-[11px] text-muted"><i class="fa-solid fa-cube text-[10px]"></i>模块页</div>
+            <div class="mt-2 text-2xl font-bold tracking-tight">3</div>
+            <div class="mt-1 text-[10px] text-muted">演员库 / 小程序 / 协议管理</div>
+          </div>
+          <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+            <div class="flex items-center gap-2 text-[11px] text-muted"><i class="fa-solid fa-image text-[10px]"></i>Mock 截图</div>
+            <div class="mt-2 text-2xl font-bold tracking-tight">23</div>
+            <div class="mt-1 text-[10px] text-emerald-600 font-medium">+ 5 个协议管理 mock</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAIN GRID ============ -->
+<div class="max-w-7xl mx-auto px-8 pb-24 flex gap-8">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="w-64 shrink-0 sticky top-24 self-start">
+    <!-- modules -->
+    <div class="bg-white rounded-2xl shadow-soft hairline p-3 mb-5">
+      <div class="px-3 pt-2 pb-2 text-[10px] uppercase tracking-wider text-faint font-bold flex items-center gap-1.5">
+        <i class="fa-solid fa-cubes text-[9px]"></i>功能模块
+      </div>
+      <nav class="space-y-0.5">
+        <a href="#module-actor-library" class="nav-link active flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] font-medium transition">
+          <i class="fa-solid fa-users text-[12px] w-4 text-center"></i>
+          <span class="flex-1">演员库</span>
+          <span class="px-1.5 h-5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded flex items-center">v1.0</span>
+        </a>
+        <a href="mini-app.html" class="nav-link flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] font-medium text-muted hover:bg-bg2 hover:text-ink transition">
+          <i class="fa-solid fa-mobile-screen text-[12px] w-4 text-center"></i>
+          <span class="flex-1">演员端小程序</span>
+          <span class="px-1.5 h-5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded flex items-center">v1.1</span>
+        </a>
+        <a href="contract-admin.html" class="nav-link flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] font-medium text-muted hover:bg-bg2 hover:text-ink transition">
+          <i class="fa-solid fa-file-contract text-[12px] w-4 text-center"></i>
+          <span class="flex-1">声明/协议管理</span>
+          <span class="px-1.5 h-5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded flex items-center">v1.2</span>
+        </a>
+        <a href="#module-projects" class="nav-link flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] font-medium text-muted hover:bg-bg2 hover:text-ink transition">
+          <i class="fa-solid fa-clapperboard text-[12px] w-4 text-center"></i>
+          <span class="flex-1">剧组管理</span>
+          <span class="px-1.5 h-5 bg-bg2 text-muted text-[10px] font-bold rounded flex items-center">规划</span>
+        </a>
+        <a href="#module-schedule" class="nav-link flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] font-medium text-muted hover:bg-bg2 hover:text-ink transition">
+          <i class="fa-regular fa-calendar text-[12px] w-4 text-center"></i>
+          <span class="flex-1">演员档期</span>
+          <span class="px-1.5 h-5 bg-amber-100 text-amber-700 text-[10px] font-bold rounded flex items-center">内嵌</span>
+        </a>
+        <a href="#module-audition" class="nav-link flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] font-medium text-muted hover:bg-bg2 hover:text-ink transition">
+          <i class="fa-solid fa-video text-[12px] w-4 text-center"></i>
+          <span class="flex-1">试镜日程</span>
+          <span class="px-1.5 h-5 bg-rose-100 text-rose-700 text-[10px] font-bold rounded flex items-center">弃用</span>
+        </a>
+        <a href="#module-dashboard" class="nav-link flex items-center gap-3 px-3 h-10 rounded-lg text-[13px] font-medium text-muted hover:bg-bg2 hover:text-ink transition">
+          <i class="fa-solid fa-chart-line text-[12px] w-4 text-center"></i>
+          <span class="flex-1">数据看板</span>
+          <span class="px-1.5 h-5 bg-bg2 text-muted text-[10px] font-bold rounded flex items-center">规划</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- versions -->
+    <div class="bg-white rounded-2xl shadow-soft hairline p-3">
+      <div class="px-3 pt-2 pb-2 text-[10px] uppercase tracking-wider text-faint font-bold flex items-center gap-1.5">
+        <i class="fa-solid fa-code-branch text-[9px]"></i>版本历史
+      </div>
+      <nav class="space-y-0.5">
+        <a href="#changelog" class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-bg2 transition">
+          <span class="ver-pill text-white px-1.5 h-5 rounded text-[10px] font-bold flex items-center mt-0.5">v1.2</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-[12px] font-semibold">当前</div>
+            <div class="text-[10px] text-muted">声明/协议管理上线</div>
+          </div>
+        </a>
+        <a href="#" class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-bg2 transition opacity-70">
+          <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center mt-0.5">v1.1</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-[12px] font-semibold opacity-80">演员端小程序</div>
+            <div class="text-[10px] text-muted">10 个屏幕 · 合规闭环</div>
+          </div>
+        </a>
+        <a href="#" class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-bg2 transition opacity-70">
+          <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center mt-0.5">v1.0</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-[12px] font-semibold opacity-80">Behance hover</div>
+            <div class="text-[10px] text-muted">PC 端完整版</div>
+          </div>
+        </a>
+        <a href="#" class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-bg2 transition">
+          <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center mt-0.5">v0.9</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-[12px] font-semibold opacity-80">演员档期</div>
+            <div class="text-[10px] text-muted">隐私脱敏</div>
+          </div>
+        </a>
+        <a href="#" class="flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-bg2 transition">
+          <span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted flex items-center mt-0.5">v0.8</span>
+          <div class="flex-1 min-w-0">
+            <div class="text-[12px] font-semibold opacity-80">基础原型</div>
+            <div class="text-[10px] text-muted">三页面</div>
+          </div>
+        </a>
+      </nav>
+    </div>
+
+    <!-- shortlinks -->
+    <div class="mt-5 px-3">
+      <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">快捷入口</div>
+      <div class="space-y-1.5 text-[12px]">
+        <a href="index.html" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-faint"></i>演员库主页</a>
+        <a href="pages/actor-detail.html" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-faint"></i>演员详情页（张颜）</a>
+        <a href="pages/compare.html" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-faint"></i>演员对比页</a>
+        <a href="mini-app.html" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-solid fa-mobile-screen text-[9px] text-faint"></i>演员端小程序原型</a>
+        <a href="../docs/prd-mini-app.md" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-regular fa-file-lines text-[9px] text-faint"></i>小程序 PRD 文档</a>
+        <a href="contract-admin.html" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-solid fa-file-contract text-[9px] text-faint"></i>声明/协议管理原型</a>
+        <a href="../docs/prd-contract-admin.md" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-regular fa-file-lines text-[9px] text-faint"></i>协议管理 PRD 文档</a>
+        <a href="../docs/prd.md" class="flex items-center gap-2 text-muted hover:text-ink transition"><i class="fa-regular fa-file-lines text-[9px] text-faint"></i>PC 端 PRD 文档</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="flex-1 min-w-0 space-y-12">
+
+    <!-- ====== MODULE: 演员端小程序（v1.1 新增） ====== -->
+    <section id="module-actor-miniapp">
+      <header class="bg-gradient-to-br from-ink via-ink to-zinc-800 rounded-2xl shadow-soft hairline p-7 mb-6 text-white overflow-hidden relative">
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-brand/10 blur-2xl"></div>
+        <div class="absolute right-1/3 -bottom-20 w-72 h-72 rounded-full bg-pink-500/10 blur-3xl"></div>
+        <div class="relative flex items-start justify-between gap-6 flex-wrap">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 h-7 px-3 bg-white text-ink rounded-lg text-[12px] font-bold">
+                <i class="fa-solid fa-mobile-screen text-[11px]"></i>演员端小程序
+              </span>
+              <span class="inline-flex items-center gap-1 h-7 px-2.5 bg-emerald-500/20 text-emerald-300 rounded-lg text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>已上线
+              </span>
+              <span class="px-1.5 h-5 bg-brand text-ink rounded text-[9px] font-bold inline-flex items-center">v1.1 NEW</span>
+              <span class="text-[11px] text-white/60">v1.1.0 · 10 个屏幕 · 5 分钟端到端合规闭环</span>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight">演员端 · 微信小程序模块</h2>
+            <p class="mt-2 text-[13px] text-white/70 leading-relaxed max-w-3xl">
+              配套短剧剧组管理后台的移动端入口。演员通过邀请码扫码进入小程序，完成「<strong class="text-white">邀请码核验 → 实名鉴权 → 双协议电子签署</strong>」端到端流程，全程 5 分钟。
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="mini-app.html" class="h-10 px-4 bg-brand hover:bg-amber-500 text-ink rounded-xl text-[12px] font-bold flex items-center gap-2 transition shadow-pop">
+              <i class="fa-solid fa-up-right-from-square text-[10px]"></i>查看完整原型
+            </a>
+            <a href="../docs/prd-mini-app.md" class="h-10 px-4 bg-white/10 hover:bg-white/15 backdrop-blur text-white border border-white/20 rounded-xl text-[12px] font-semibold flex items-center gap-2 transition">
+              <i class="fa-regular fa-file-lines text-[11px]"></i>PRD
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- 关键指标 + 流程概览 -->
+      <div class="grid grid-cols-12 gap-4 mb-6">
+        <article class="col-span-12 lg:col-span-8 bg-white rounded-2xl shadow-soft hairline p-6 fade-up">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">01</span>
+            <h3 class="text-[15px] font-bold tracking-tight">端到端流程 · 10 个屏幕</h3>
+          </div>
+
+          <!-- 流程图（简化版） -->
+          <div class="space-y-2.5 mb-4">
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-ink text-white text-[11px] font-bold flex-shrink-0">入口</div>
+              <span class="text-[11px] text-muted">P1 邀请码落地 → P2 登录</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-info text-white text-[11px] font-bold flex-shrink-0">实名</div>
+              <span class="text-[11px] text-muted">P4 补录 → P5 三要素鉴权 → P6 CA 实名（外勤专属）</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold flex-shrink-0">协议</div>
+              <span class="text-[11px] text-muted">P7 框架协议（8s 阻挫）→ P8 手写签名 → P10 出工告知书</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-emerald-500 text-white text-[11px] font-bold flex-shrink-0">完成</div>
+              <span class="text-[11px] text-muted">P9 签署完成 + 存证 PDF + 合同哈希</span>
+            </div>
+          </div>
+
+          <!-- 状态 -->
+          <div class="mb-4">
+            <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">交互状态</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 h-6 inline-flex items-center bg-ink/5 text-ink text-[10px] font-bold rounded">default</span>
+              <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">loading</span>
+              <span class="px-2 h-6 inline-flex items-center bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded">success</span>
+              <span class="px-2 h-6 inline-flex items-center bg-rose-50 text-rose-700 text-[10px] font-bold rounded">error</span>
+              <span class="px-2 h-6 inline-flex items-center bg-blue-50 text-blue-700 text-[10px] font-bold rounded">modal</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <a href="mini-app.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-mobile-screen text-[10px]"></i>打开移动端原型
+            </a>
+            <a href="../docs/prd-mini-app.md" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 13 章节
+            </a>
+          </div>
+        </article>
+
+        <article class="col-span-12 lg:col-span-4 bg-white rounded-2xl shadow-soft hairline p-6 fade-up">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">02</span>
+            <h3 class="text-[15px] font-bold tracking-tight">关键指标</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">端到端耗时</span>
+              <span class="text-[18px] font-bold tracking-tight">≤ 5<span class="text-[11px] text-muted font-medium ml-1">min</span></span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">屏幕总数</span>
+              <span class="text-[18px] font-bold tracking-tight">10<span class="text-[11px] text-muted font-medium ml-1">+ 2 modal</span></span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">合规等级</span>
+              <span class="text-[18px] font-bold tracking-tight">L3</span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">双协议</span>
+              <span class="text-[18px] font-bold tracking-tight">2 份</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-[11px] text-muted">异常分支</span>
+              <span class="text-[18px] font-bold tracking-tight">5 类</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====== MODULE: 声明/协议管理（v1.2 新增） ====== -->
+    <section id="module-contract-admin">
+      <header class="bg-gradient-to-br from-purple-700 via-purple-800 to-ink rounded-2xl shadow-soft hairline p-7 mb-6 text-white overflow-hidden relative">
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-amber-400/20 blur-2xl"></div>
+        <div class="absolute right-1/3 -bottom-20 w-72 h-72 rounded-full bg-pink-400/15 blur-3xl"></div>
+        <div class="relative flex items-start justify-between gap-6 flex-wrap">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 h-7 px-3 bg-white text-ink rounded-lg text-[12px] font-bold">
+                <i class="fa-solid fa-file-contract text-[11px]"></i>声明/协议管理
+              </span>
+              <span class="inline-flex items-center gap-1 h-7 px-2.5 bg-emerald-500/20 text-emerald-300 rounded-lg text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>已上线
+              </span>
+              <span class="px-1.5 h-5 bg-brand text-ink rounded text-[9px] font-bold inline-flex items-center">v1.2 NEW</span>
+              <span class="text-[11px] text-white/60">v1.2.0 · 5 个核心 mock · WangEditor v5 · 3 表 / 1 周</span>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight">声明 / 协议管理 · Template Engine & Trigger</h2>
+            <p class="mt-2 text-[13px] text-white/70 leading-relaxed max-w-3xl">
+              法务用 WangEditor v5 富文本编辑器维护<strong class="text-white">全局框架协议 + 项目动态协议</strong>；后台基于<strong class="text-white">「状态机触发器 × 人员标签分发」</strong>自动派单；中台只管台账对账和熔断，脏活累活丢给第三方 CA。手写签名 / 刷脸 100% 走腾讯电子签 SDK，未签前中台<strong class="text-white">不存 PDF</strong>，省带宽省存储。
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="contract-admin.html" class="h-10 px-4 bg-brand hover:bg-amber-500 text-ink rounded-xl text-[12px] font-bold flex items-center gap-2 transition shadow-pop">
+              <i class="fa-solid fa-up-right-from-square text-[10px]"></i>查看完整原型
+            </a>
+            <a href="../docs/prd-contract-admin.md" class="h-10 px-4 bg-white/10 hover:bg-white/15 backdrop-blur text-white border border-white/20 rounded-xl text-[12px] font-semibold flex items-center gap-2 transition">
+              <i class="fa-regular fa-file-lines text-[11px]"></i>PRD
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- 关键指标 + 流程概览 -->
+      <div class="grid grid-cols-12 gap-4 mb-6">
+        <article class="col-span-12 lg:col-span-8 bg-white rounded-2xl shadow-soft hairline p-6 fade-up">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">01</span>
+            <h3 class="text-[15px] font-bold tracking-tight">3 大核心模块 · 5 个 mock</h3>
+          </div>
+
+          <div class="space-y-2.5 mb-4">
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-purple-600 text-white text-[11px] font-bold flex-shrink-0">模板引擎</div>
+              <span class="text-[11px] text-muted">WangEditor v5 富文本 + 5 大组 / 29 变量 + 4 状态版本管理</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-[11px] font-bold flex-shrink-0">触发引擎</div>
+              <span class="text-[11px] text-muted">10 状态机节点 × 6 人员标签 · 2D 网格 · 自动派单</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-lg bg-pink-500 text-white text-[11px] font-bold flex-shrink-0">台账 + 熔断</div>
+              <span class="text-[11px] text-muted">项目出工合规进度条 + 一键催签 + getCallSheetData 拦截</span>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">5 个核心 mock</div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 h-6 inline-flex items-center bg-ink/5 text-ink text-[10px] font-bold rounded">模板列表</span>
+              <span class="px-2 h-6 inline-flex items-center bg-purple-50 text-purple-700 text-[10px] font-bold rounded">WangEditor 编辑器</span>
+              <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">绑定矩阵 2D</span>
+              <span class="px-2 h-6 inline-flex items-center bg-pink-50 text-pink-700 text-[10px] font-bold rounded">签署台账</span>
+              <span class="px-2 h-6 inline-flex items-center bg-blue-50 text-blue-700 text-[10px] font-bold rounded">熔断器</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <a href="contract-admin.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-file-contract text-[10px]"></i>打开 PC 端原型
+            </a>
+            <a href="../docs/prd-contract-admin.md" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 14 章节
+            </a>
+          </div>
+        </article>
+
+        <article class="col-span-12 lg:col-span-4 bg-white rounded-2xl shadow-soft hairline p-6 fade-up">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">02</span>
+            <h3 class="text-[15px] font-bold tracking-tight">轻量化关键指标</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">底层表</span>
+              <span class="text-[18px] font-bold tracking-tight">3<span class="text-[11px] text-muted font-medium ml-1">张</span></span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">开发周期</span>
+              <span class="text-[18px] font-bold tracking-tight">≤ 7.5<span class="text-[11px] text-muted font-medium ml-1">工作日</span></span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">变量字段</span>
+              <span class="text-[18px] font-bold tracking-tight">29<span class="text-[11px] text-muted font-medium ml-1">+ 3 数组</span></span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-line pb-3">
+              <span class="text-[11px] text-muted">触发矩阵</span>
+              <span class="text-[18px] font-bold tracking-tight">10×6</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-[11px] text-muted">SDK 嵌入</span>
+              <span class="text-[18px] font-bold tracking-tight">100%</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====== MODULE: 演员库 ====== -->
+    <section id="module-actor-library">
+      <!-- module header -->
+      <header class="bg-white rounded-2xl shadow-soft hairline p-7 mb-6">
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 h-7 px-3 bg-ink text-white rounded-lg text-[12px] font-bold">
+                <i class="fa-solid fa-users text-[11px]"></i>演员库
+              </span>
+              <span class="inline-flex items-center gap-1 h-7 px-2.5 bg-emerald-50 text-emerald-700 rounded-lg text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>已上线
+              </span>
+              <span class="text-[11px] text-muted">v1.0.0 · 3 个页面 · 10 个快照</span>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight">演员库模块</h2>
+            <p class="mt-2 text-[13px] text-muted leading-relaxed max-w-3xl">
+              核心模块。让导演快速浏览 1640 个演员档案，横向对比候选演员；让导演统筹把演员和剧组角色高效关联，记录演出单价与档期。包含 3 个页面、5 个详情 Tab、1 个对比页。
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="index.html" class="h-10 px-4 bg-ink hover:bg-zinc-800 text-white rounded-xl text-[12px] font-semibold flex items-center gap-2 transition">
+              <i class="fa-solid fa-play text-[10px]"></i>打开列表页
+            </a>
+            <a href="../docs/prd.md" class="h-10 px-4 bg-white border border-line hover:bg-bg2 text-ink rounded-xl text-[12px] font-semibold flex items-center gap-2 transition">
+              <i class="fa-regular fa-file-lines text-[11px]"></i>PRD
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- snapshot 1: 列表页默认态 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/v4-default-fixed.png" alt="列表页 默认态" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">01</span>
+              <h3 class="text-[15px] font-bold tracking-tight">列表页 · 默认态</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              5 列卡片网格布局。整张卡片 = 演员真实照片（3:4 比例），下方信息条显示姓名 / 参演数 / 类型 chip / 性别 / 年龄 / 身高。Topbar 通行：搜索 + 筛选 + 视图切换 + 新增演员。
+            </p>
+
+            <!-- states -->
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">交互状态</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 h-6 inline-flex items-center bg-ink/5 text-ink text-[10px] font-bold rounded">default</span>
+                <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">hover</span>
+                <span class="px-2 h-6 inline-flex items-center bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded">selected</span>
+                <span class="px-2 h-6 inline-flex items-center bg-blue-50 text-blue-700 text-[10px] font-bold rounded">loading</span>
+              </div>
+            </div>
+
+            <!-- code location -->
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">前端实现</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[11px]">
+                <div><span class="com">// 路径</span></div>
+                <div><span class="key">prototype</span><span class="val">/index.html</span></div>
+                <div><span class="com">// 卡片渲染</span></div>
+                <div><span class="key">grid</span>.<span class="val">insertAdjacentHTML</span>(<span class="str">'beforeend'</span>, <span class="key">template</span>(<span class="val">a</span>, <span class="val">i</span>))</div>
+              </div>
+            </div>
+
+            <!-- links -->
+            <div class="flex flex-col gap-1.5">
+              <a href="index.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面
+              </a>
+              <a href="../docs/prd.md#section-3.1" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 3.1 列表页
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 2: 列表页 hover 态 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/v4-hover-centered.png" alt="列表页 hover 态" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">02</span>
+              <h3 class="text-[15px] font-bold tracking-tight">列表页 · Hover 态（Behance profile card）</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              鼠标悬停时，照片消失，卡片切换为 4 张代表作品缩略图 + 居中下沉的圆形头像 + 姓名位置元信息 + 类型/签约 chip + 三列统计 + 底部 CTA。对齐 Behance profile card 视觉。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">交互状态</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">hover · 切换层</span>
+                <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">transform .35s</span>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">前端实现</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[11px]">
+                <div><span class="com">// 两层结构：default-layer + hover-layer</span></div>
+                <div><span class="key">display</span>: <span class="val">grid</span>; <span class="key">grid-area</span>: <span class="val">1/1</span>;</div>
+                <div><span class="key">.default-layer</span> { <span class="key">opacity</span>: <span class="val">1</span>; }</div>
+                <div><span class="key">.hover-layer</span>   { <span class="key">opacity</span>: <span class="val">0</span>; }</div>
+                <div><span class="key">:hover .hover-layer</span> { <span class="key">opacity</span>: <span class="val">1</span>; }</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="index.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（鼠标悬停体验）
+              </a>
+              <a href="../docs/prd.md#section-5.3" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 5.3 卡片规格
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 3: 筛选抽屉 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/snap-filter-drawer.png" alt="筛选抽屉" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">03</span>
+              <h3 class="text-[15px] font-bold tracking-tight">列表页 · 筛选抽屉（开启态）</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              左侧 320px 抽屉。包含演员类型（2×2 网格）、性别、年龄区间（日单价）、档期、所在城市、签约类型 6 类条件。底部"清空 / 应用筛选 · 286"按钮，半透明黑遮罩 + backdrop-blur。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">交互状态</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">drawer-open</span>
+                <span class="px-2 h-6 inline-flex items-center bg-blue-50 text-blue-700 text-[10px] font-bold rounded">chip · 已选</span>
+                <span class="px-2 h-6 inline-flex items-center bg-blue-50 text-blue-700 text-[10px] font-bold rounded">range-slider</span>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">前端实现</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[11px]">
+                <div><span class="com">// 抽屉状态机</span></div>
+                <div><span class="val">drawer</span>.<span class="val">toggleFilter</span>()</div>
+                <div><span class="com">// CSS transition: transform .35s ease</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="index.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（点击"筛选"）
+              </a>
+              <a href="../docs/prd.md#section-5.5" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 5.5 筛选抽屉
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 4: 列表视图 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/snap-list-view.png" alt="列表视图" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">04</span>
+              <h3 class="text-[15px] font-bold tracking-tight">列表页 · 列表视图（备选）</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              Topbar 视图切换按钮切换到列表视图。表格列：演员 / 类型 / 年龄 / 身高 / 单价 / 好评率 / 档期 / 操作。每行 Hover 高亮，操作列含"详情 / 对比"。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">交互状态</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 h-6 inline-flex items-center bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded">view · list</span>
+                <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">row · hover</span>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">前端实现</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[11px]">
+                <div><span class="key">setView</span>(<span class="str">'grid'</span> | <span class="str">'list'</span>)</div>
+                <div><span class="com">// 切换 className 控制显隐</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="index.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（点击列表图标）
+              </a>
+              <a href="../docs/prd.md#section-3.1" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 3.1 列表页
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 5: 详情页 - 基本信息 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/v2-detail-basic.png" alt="详情基本信息" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">05</span>
+              <h3 class="text-[15px] font-bold tracking-tight">详情页 · 基本信息 Tab</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              左侧大封面（3:4，PRO 角标）+ 右侧元信息卡（类型 chip / 评分 / 联系方式 / 4 个 KPI 块 / 8 项元信息）。下方 Tab：基本信息 / 作品集 / 演员档期 / 关联项目 / 操作记录。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">数据字段（部分）</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[10px] leading-6">
+                <div><span class="key">type</span>: <span class="val">enum</span> <span class="com">// 男主 / 女主 / 特约 / 外部</span></div>
+                <div><span class="key">gender</span>: <span class="val">enum</span> <span class="com">// 男 / 女</span></div>
+                <div><span class="key">age</span>: <span class="val">int</span></div>
+                <div><span class="key">height</span>: <span class="val">int</span> <span class="com">// cm</span></div>
+                <div><span class="key">weight</span>: <span class="val">int</span> <span class="com">// kg</span></div>
+                <div><span class="key">price</span>: <span class="val">decimal</span> <span class="com">// 日单价 ¥</span></div>
+                <div><span class="key">rating</span>: <span class="val">decimal</span> <span class="com">// 0-5</span></div>
+                <div><span class="key">jobs</span>: <span class="val">int</span> <span class="com">// 参演数（聚合）</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="pages/actor-detail.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（默认 tab）
+              </a>
+              <a href="../docs/prd.md#section-3.2" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 3.2 详情页
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 6: 详情页 - 作品集 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/v2-detail-portfolio.png" alt="详情 作品集" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">06</span>
+              <h3 class="text-[15px] font-bold tracking-tight">详情页 · 作品集 Tab（12 部）</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              6 列卡片网格。每张作品卡片：海报 + 主演/配角/拍摄中标签（顶部）+ 项目名 + 角色名（底部）+ 年份/类型/集数（卡片下方）。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">数据模型</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[10px] leading-6">
+                <div><span class="key">portfolio</span>: <span class="val">Array</span>&lt;<span class="val">Work</span>&gt;</div>
+                <div class="pl-3"><span class="key">id</span>, <span class="key">title</span>, <span class="key">role</span>, <span class="key">roleLevel</span></div>
+                <div class="pl-3"><span class="key">genre</span>, <span class="key">episodes</span>, <span class="key">year</span></div>
+                <div class="pl-3"><span class="key">status</span>: <span class="val">enum</span> <span class="com">// 拍摄中/完结</span></div>
+                <div class="pl-3"><span class="key">poster</span>: <span class="val">image_url</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="pages/actor-detail.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（点击"作品集"Tab）
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 7: 详情页 - 演员档期 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/v2-detail-schedule.png" alt="详情 演员档期" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">07</span>
+              <h3 class="text-[15px] font-bold tracking-tight">详情页 · 演员档期 Tab（隐私脱敏）</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              月历视图：绿=可约、红=已排期、灰=已过。当天高亮 ring。右侧"当前占用"卡片脱敏显示为"项目 A / B"，不暴露剧组名。下月预览条形可视化。底部明示脱敏规则。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">隐私策略</div>
+              <div class="bg-amber-50 border border-amber-100 rounded-lg p-3 text-[11px] text-amber-900 leading-relaxed">
+                <i class="fa-solid fa-shield-halved text-amber-600"></i>
+                <strong>脱敏规则</strong>：仅显示占用/可约状态，<strong>不展示具体剧组/项目</strong>。具体排期仅当导演统筹为该项目关联此演员后可见。
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">数据字段</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[10px] leading-6">
+                <div><span class="key">schedule</span>: <span class="val">Array</span>&lt;<span class="val">ScheduleBlock</span>&gt;</div>
+                <div class="pl-3"><span class="key">date</span>: <span class="val">ISO</span>, <span class="key">status</span>: <span class="val">enum</span></div>
+                <div class="pl-3"><span class="key">projectRef</span>: <span class="val">ref</span> <span class="com">// 脱敏时不返回</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="pages/actor-detail.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（点击"演员档期"Tab）
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 8: 详情页 - 关联项目 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/v2-detail-projects.png" alt="详情 关联项目" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">08</span>
+              <h3 class="text-[15px] font-bold tracking-tight">详情页 · 关联项目 Tab</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              2 个进行中项目（浮光·拍摄中、雾起江南第二季·待确认），每个完整卡片：海报 + 项目名 + 类型 chip + 角色 + 单价 + 剧组/导演/拍摄地 + 进度条 + 操作按钮。右侧 5 部历史项目列表。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">数据模型</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[10px] leading-6">
+                <div><span class="key">projects</span>: <span class="val">Array</span>&lt;<span class="val">ActorProject</span>&gt;</div>
+                <div class="pl-3"><span class="key">projectId</span>, <span class="key">roleName</span>, <span class="key">roleType</span></div>
+                <div class="pl-3"><span class="key">price</span>: <span class="val">decimal</span> <span class="com">// 本剧单价</span></div>
+                <div class="pl-3"><span class="key">status</span>: <span class="val">enum</span> <span class="com">// 拍摄中/待确认/已杀青</span></div>
+                <div class="pl-3"><span class="key">progress</span>: <span class="val">float</span> <span class="com">// 0-1</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="pages/actor-detail.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（点击"关联项目"Tab）
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 9: 详情页 - 操作记录 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/snap-logs-tab.png" alt="详情 操作记录" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">09</span>
+              <h3 class="text-[15px] font-bold tracking-tight">详情页 · 操作记录 Tab</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              完整时间线。每条：橘色最新 dot / 灰色历史 dot + 事件描述（粗体）+ 时间 + 操作人 + 角色。系统自动事件（如评级提升）也会记录。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">数据模型</div>
+              <div class="code-block bg-bg2 rounded-lg p-3 text-[10px] leading-6">
+                <div><span class="key">logs</span>: <span class="val">Array</span>&lt;<span class="val">LogEntry</span>&gt;</div>
+                <div class="pl-3"><span class="key">id</span>, <span class="key">action</span>, <span class="key">actor</span></div>
+                <div class="pl-3"><span class="key">timestamp</span>: <span class="val">ISO</span></div>
+                <div class="pl-3"><span class="key">refType</span>, <span class="key">refId</span> <span class="com">// 关联对象</span></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="pages/actor-detail.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面（点击"操作记录"Tab）
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- snapshot 10: 对比页 -->
+      <article class="bg-white rounded-2xl shadow-soft hairline overflow-hidden mb-6 fade-up">
+        <div class="grid grid-cols-12">
+          <div class="col-span-12 lg:col-span-8 bg-bg2 border-r border-line">
+            <img src="screenshots/04-compare.png" alt="对比页" class="w-full h-auto block"/>
+          </div>
+          <div class="col-span-12 lg:col-span-4 p-6">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">10</span>
+              <h3 class="text-[15px] font-bold tracking-tight">对比页 · 4 人并排</h3>
+            </div>
+            <p class="text-[12px] text-muted leading-relaxed mb-4">
+              4 个演员头像并排，对比维度：年龄 / 身高体重 / 日单价 / 好评率 / 参演 / 试镜通过 / 8 月档期 / 所在城市 / 签约类型 / 特长 / 操作。差异项用品牌色左线高亮。"添加槽位"最多支持 4 人。
+            </p>
+
+            <div class="mb-4">
+              <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-2">交互状态</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 h-6 inline-flex items-center bg-amber-50 text-amber-700 text-[10px] font-bold rounded">col · hover</span>
+                <span class="px-2 h-6 inline-flex items-center bg-blue-50 text-blue-700 text-[10px] font-bold rounded">diff · highlight</span>
+                <span class="px-2 h-6 inline-flex items-center bg-rose-50 text-rose-700 text-[10px] font-bold rounded">remove · X</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <a href="pages/compare.html" class="h-9 px-3 bg-ink hover:bg-zinc-800 text-white rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-up-right-from-square text-[10px]"></i>打开此页面
+              </a>
+              <a href="../docs/prd.md#section-4.2" class="h-9 px-3 bg-white border border-line hover:bg-bg2 text-ink rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-file-lines text-[10px]"></i>查看 PRD · 4.2 选角对比
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ============ DATA MODEL ============ -->
+      <section class="bg-white rounded-2xl shadow-soft hairline p-7 mb-6">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">DATA</span>
+          <h3 class="text-[16px] font-bold tracking-tight">数据模型 · Actor Entity</h3>
+        </div>
+        <p class="text-[12px] text-muted mb-4">完整字段表 — 后端开发可直接对接。</p>
+        <div class="code-block bg-bg2 rounded-xl p-5 text-[11px] leading-7">
+<div><span class="key">type</span> <span class="val">Actor</span> = {</div>
+<div class="pl-4"><span class="key">id</span>: <span class="val">string</span>  <span class="com">// uuid</span></div>
+<div class="pl-4"><span class="key">name</span>: <span class="val">string</span>  <span class="com">// 真实姓名</span></div>
+<div class="pl-4"><span class="key">avatar</span>: <span class="val">string</span>  <span class="com">// image_url</span></div>
+<div class="pl-4"><span class="key">type</span>: <span class="val">enum</span>  <span class="com">// 男主 | 女主 | 特约 | 外部</span></div>
+<div class="pl-4"><span class="key">gender</span>: <span class="val">enum</span>  <span class="com">// 男 | 女</span></div>
+<div class="pl-4"><span class="key">age</span>: <span class="val">int</span></div>
+<div class="pl-4"><span class="key">height</span>: <span class="val">int</span>  <span class="com">// cm</span></div>
+<div class="pl-4"><span class="key">weight</span>: <span class="val">int</span>  <span class="com">// kg</span></div>
+<div class="pl-4"><span class="key">shoeSize</span>: <span class="val">int</span></div>
+<div class="pl-4"><span class="key">phone</span>: <span class="val">string</span>  <span class="com">// 脱敏返回</span></div>
+<div class="pl-4"><span class="key">jobType</span>: <span class="val">enum</span>  <span class="com">// 全职 | 兼职 | 外部</span></div>
+<div class="pl-4"><span class="key">city</span>: <span class="val">string</span></div>
+<div class="pl-4"><span class="key">price</span>: <span class="val">decimal</span>  <span class="com">// 日单价 ¥</span></div>
+<div class="pl-4"><span class="key">rating</span>: <span class="val">decimal</span>  <span class="com">// 0-5</span></div>
+<div class="pl-4"><span class="key">jobs</span>: <span class="val">int</span>  <span class="com">// 参演数（聚合）</span></div>
+<div class="pl-4"><span class="key">skills</span>: <span class="val">string[]</span></div>
+<div class="pl-4"><span class="key">portfolio</span>: <span class="val">Work[]</span></div>
+<div class="pl-4"><span class="key">projects</span>: <span class="val">ActorProject[]</span></div>
+<div class="pl-4"><span class="key">schedule</span>: <span class="val">ScheduleBlock[]</span>  <span class="com">// 脱敏</span></div>
+<div class="pl-4"><span class="key">logs</span>: <span class="val">LogEntry[]</span></div>
+<div class="pl-4"><span class="key">badge</span>: <span class="val">enum</span>  <span class="com">// PRO | null</span></div>
+<div class="pl-4"><span class="key">createdAt</span>: <span class="val">ISO</span></div>
+<div>}</div>
+        </div>
+      </section>
+
+      <!-- ============ API CONTRACT ============ -->
+      <section class="bg-white rounded-2xl shadow-soft hairline p-7 mb-6">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">API</span>
+          <h3 class="text-[16px] font-bold tracking-tight">API 契约</h3>
+        </div>
+        <div class="space-y-3 text-[12px]">
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-bg2">
+            <span class="px-2 h-6 inline-flex items-center bg-emerald-100 text-emerald-700 rounded font-bold text-[10px]">GET</span>
+            <div class="flex-1 min-w-0">
+              <code class="text-[12px] font-mono">/api/v1/actors</code>
+              <div class="mt-1 text-muted">列表查询，支持 type / gender / age / city / price / schedule 多维筛选，分页</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-bg2">
+            <span class="px-2 h-6 inline-flex items-center bg-emerald-100 text-emerald-700 rounded font-bold text-[10px]">GET</span>
+            <div class="flex-1 min-w-0">
+              <code class="text-[12px] font-mono">/api/v1/actors/:id</code>
+              <div class="mt-1 text-muted">详情查询，返回 portfolio / projects / schedule（脱敏）/ logs</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-bg2">
+            <span class="px-2 h-5 inline-flex items-center bg-blue-100 text-blue-700 rounded font-bold text-[10px]">POST</span>
+            <div class="flex-1 min-w-0">
+              <code class="text-[12px] font-mono">/api/v1/actors</code>
+              <div class="mt-1 text-muted">新建演员档案，字段校验</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-bg2">
+            <span class="px-2 h-6 inline-flex items-center bg-amber-100 text-amber-700 rounded font-bold text-[10px]">PUT</span>
+            <div class="flex-1 min-w-0">
+              <code class="text-[12px] font-mono">/api/v1/actors/:id</code>
+              <div class="mt-1 text-muted">更新演员字段，写入 logs</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-bg2">
+            <span class="px-2 h-6 inline-flex items-center bg-blue-100 text-blue-700 rounded font-bold text-[10px]">POST</span>
+            <div class="flex-1 min-w-0">
+              <code class="text-[12px] font-mono">/api/v1/actors/:id/link-project</code>
+              <div class="mt-1 text-muted">关联到剧组角色 + 登记单价，写入 projects 数组</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-bg2">
+            <span class="px-2 h-6 inline-flex items-center bg-emerald-100 text-emerald-700 rounded font-bold text-[10px]">GET</span>
+            <div class="flex-1 min-w-0">
+              <code class="text-[12px] font-mono">/api/v1/actors/:id/schedule?from=&to=</code>
+              <div class="mt-1 text-muted">档期日历查询，按 privacyLevel 决定返回字段（隐私脱敏）</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ STATES CHECKLIST ============ -->
+      <section class="bg-white rounded-2xl shadow-soft hairline p-7">
+        <div class="flex items-center gap-2 mb-5">
+          <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">QA</span>
+          <h3 class="text-[16px] font-bold tracking-tight">交互状态 Checklist（QA 用）</h3>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-[12px]">
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>列表默认：卡片 = 大照片，下方姓名+参演数+类型chip</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>列表 hover：圆头像居中下沉 + 4 缩略图 + chip + 统计</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>列表 selected：卡片右上角"已选"badge</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>列表空态：暂无匹配演员</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>筛选抽屉：滑块 + 复选 + 城市 chip</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>视图切换：卡片 ↔ 列表，过渡 200ms</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>详情基本信息 tab：左侧大图 + 右侧 KPI + 元信息</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>详情作品集 tab：6 列网格 + 类型筛选</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>详情演员档期 tab：日历 + 隐私脱敏</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>详情关联项目 tab：进行中 + 历史</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>详情操作记录 tab：完整时间线</label>
+          <label class="flex items-center gap-2 py-1"><input type="checkbox" checked class="accent-brand"/>对比页：最多 4 人并排 + 差异高亮</label>
+        </div>
+      </section>
+    </section>
+
+    <!-- ====== MODULE: 剧组管理 ====== -->
+    <section id="module-projects">
+      <header class="bg-white rounded-2xl shadow-soft hairline p-7">
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 h-7 px-3 bg-ink text-white rounded-lg text-[12px] font-bold"><i class="fa-solid fa-clapperboard text-[11px]"></i>剧组管理</span>
+              <span class="inline-flex items-center gap-1 h-7 px-2.5 bg-bg2 text-muted rounded-lg text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>规划中
+              </span>
+              <span class="text-[11px] text-muted">v2.0 计划</span>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight">剧组管理模块</h2>
+            <p class="mt-2 text-[13px] text-muted leading-relaxed max-w-3xl">
+              管理剧组项目、角色库、剧组排期、人员编配。后续规划中。演员关联项目字段会与本模块双向同步。
+            </p>
+          </div>
+        </div>
+      </header>
+    </section>
+
+    <!-- ====== MODULE: 演员档期 ====== -->
+    <section id="module-schedule">
+      <header class="bg-white rounded-2xl shadow-soft hairline p-7">
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 h-7 px-3 bg-ink text-white rounded-lg text-[12px] font-bold"><i class="fa-regular fa-calendar text-[11px]"></i>演员档期</span>
+              <span class="inline-flex items-center gap-1 h-7 px-2.5 bg-amber-50 text-amber-700 rounded-lg text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>内嵌于详情
+              </span>
+              <span class="text-[11px] text-muted">v1.0 · 详情页 Tab</span>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight">演员档期模块</h2>
+            <p class="mt-2 text-[13px] text-muted leading-relaxed max-w-3xl">
+              演员的排期日历视图，嵌入在详情页"演员档期"Tab 中。核心特性是<strong>隐私脱敏</strong>：不展示具体剧组名，只显示占用/可约状态。详见快照 07。
+            </p>
+          </div>
+          <a href="pages/actor-detail.html" class="h-10 px-4 bg-ink hover:bg-zinc-800 text-white rounded-xl text-[12px] font-semibold flex items-center gap-2 transition">
+            <i class="fa-solid fa-up-right-from-square text-[10px]"></i>查看详情
+          </a>
+        </div>
+      </header>
+    </section>
+
+    <!-- ====== MODULE: 试镜日程（弃用）====== -->
+    <section id="module-audition">
+      <header class="bg-white rounded-2xl shadow-soft hairline p-7 opacity-70">
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 h-7 px-3 bg-ink text-white rounded-lg text-[12px] font-bold line-through opacity-70"><i class="fa-solid fa-video text-[11px]"></i>试镜日程</span>
+              <span class="inline-flex items-center gap-1 h-7 px-2.5 bg-rose-50 text-rose-700 rounded-lg text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>已弃用
+              </span>
+              <span class="text-[11px] text-muted">v0.8 → v0.9 重构</span>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight">试镜日程 <span class="text-base text-muted font-normal">（已并入"演员档期"）</span></h2>
+            <p class="mt-2 text-[13px] text-muted leading-relaxed max-w-3xl">
+              原 v0.8 的"试镜日程"Tab 在 v0.9 升级为"演员档期"，提供完整的隐私脱敏日历视图。试镜流程并入关联项目的"待确认"状态。
+            </p>
+          </div>
+        </div>
+      </header>
+    </section>
+
+    <!-- ====== MODULE: 数据看板 ====== -->
+    <section id="module-dashboard">
+      <header class="bg-white rounded-2xl shadow-soft hairline p-7">
+        <div class="flex items-start justify-between gap-6 flex-wrap">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 h-7 px-3 bg-ink text-white rounded-lg text-[12px] font-bold"><i class="fa-solid fa-chart-line text-[11px]"></i>数据看板</span>
+              <span class="inline-flex items-center gap-1 h-7 px-2.5 bg-bg2 text-muted rounded-lg text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-muted"></span>规划中
+              </span>
+              <span class="text-[11px] text-muted">v2.0 计划</span>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight">数据看板模块</h2>
+            <p class="mt-2 text-[13px] text-muted leading-relaxed max-w-3xl">
+              全局数据可视化：演员类型分布 / 日单价热力 / 项目占用率 / 试镜转化率 / 演员活跃度。后续规划。
+            </p>
+          </div>
+        </div>
+      </header>
+    </section>
+
+    <!-- ============ CHANGELOG ============ -->
+    <section id="changelog" class="bg-white rounded-2xl shadow-soft hairline p-7">
+      <div class="flex items-center gap-2 mb-5">
+        <span class="px-2 h-5 inline-flex items-center bg-ink text-white rounded text-[10px] font-bold">CHANGELOG</span>
+        <h3 class="text-[16px] font-bold tracking-tight">版本更新日志</h3>
+      </div>
+
+      <div class="relative pl-6 border-l-2 border-line space-y-7">
+        <!-- v1.2.0 -->
+        <div class="relative">
+          <div class="absolute -left-[31px] top-1 w-4 h-4 bg-purple-600 rounded-full ring-4 ring-white"></div>
+          <div class="flex items-baseline gap-3 flex-wrap">
+            <span class="ver-pill text-white px-2 h-6 rounded text-[11px] font-bold inline-flex items-center">v1.2.0</span>
+            <span class="text-[13px] font-bold">2026-07-05 · 当前版本</span>
+            <span class="px-2 h-5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded inline-flex items-center">已发布</span>
+          </div>
+          <div class="mt-3 space-y-1.5 text-[12px] text-muted">
+            <div>· <strong class="text-ink">新增「声明/协议管理」模块</strong>：<a href="contract-admin.html" class="text-ink underline font-semibold">contract-admin.html</a> + 5 个核心 mock（模板列表 / WangEditor v5 编辑器 / 绑定矩阵 2D / 签署台账 / 熔断器时序图+代码）</div>
+            <div>· <strong class="text-ink">3 大核心模块架构</strong>：模板引擎（WangEditor v5 富文本）/ 触发引擎（10×6 2D 网格）/ 台账熔断（getCallSheetData 拦截）</div>
+            <div>· <strong class="text-ink">"省钱与轻量化"避坑指南</strong>：未签前不存 PDF / 前端嵌入第三方 SDK / 仅 3 张表（t_template / t_binding_rule / t_signed_contract）/ 7.5 工作日交付</div>
+            <div>· <strong class="text-ink">29 个变量字段 / 5 大组</strong>：承制主体 / 演员 / 项目 / 剧组人员 / 风险标签；变量以紫色 chip 渲染，所见即所得</div>
+            <div>· 落地页新增「声明/协议管理」模块卡（紫黑渐变 hero）+ 顶 nav 入口（contract-admin.html）+ 快捷入口 + footer</div>
+            <div>· 左侧功能模块 6 → 7，已上线 3 → 4（演员库 / 演员端小程序 / 声明/协议管理 / 演员档期内嵌）</div>
+            <div>· 顶部 KPI 更新：模块页 1 → 3；Mock 20 → 23</div>
+            <div>· PRD 新增 <code class="text-[11px] bg-bg2 px-1.5 py-0.5 rounded">docs/prd-contract-admin.md</code>（14 章节完整版，含 §12 技术边界与轻量化指南）</div>
+          </div>
+        </div>
+
+        <!-- v1.1.0 -->
+        <div class="relative">
+          <div class="absolute -left-[29px] top-1 w-3 h-3 bg-bg2 border-2 border-faint rounded-full ring-4 ring-white"></div>
+          <div class="flex items-baseline gap-3 flex-wrap">
+            <span class="px-2 h-6 rounded text-[11px] font-bold bg-bg2 text-muted inline-flex items-center">v1.1.0</span>
+            <span class="text-[13px] font-bold text-muted">2026-07-05 · 演员端小程序</span>
+          </div>
+          <div class="mt-2 space-y-1 text-[12px] text-muted">
+            <div>· 新增「演员端小程序」模块：10 个屏幕 + 2 个 modal（<a href="mini-app.html" class="text-ink underline">mini-app.html</a>）</div>
+            <div>· 5 分钟端到端合规闭环：内勤跳过 CA / 外勤 CA + 双协议电子签署</div>
+            <div>· PRD 新增 <code class="text-[11px] bg-bg2 px-1.5 py-0.5 rounded">docs/prd-mini-app.md</code>（12 章节）</div>
+          </div>
+        </div>
+
+        <!-- v1.0.0 -->
+        <div class="relative">
+          <div class="absolute -left-[29px] top-1 w-3 h-3 bg-bg2 border-2 border-faint rounded-full ring-4 ring-white"></div>
+          <div class="flex items-baseline gap-3 flex-wrap">
+            <span class="px-2 h-6 rounded text-[11px] font-bold bg-bg2 text-muted inline-flex items-center">v1.0.0</span>
+            <span class="text-[13px] font-bold text-muted">2026-07-05 · PC 端完整版</span>
+          </div>
+          <div class="mt-2 space-y-1 text-[12px] text-muted">
+            <div>· 卡片 hover 态重做为 <strong>Behance profile card 风格</strong>（4 张作品缩略图 + 居中下沉的圆头像 + 姓名位置 chip + 三列统计 + CTA）</div>
+            <div>· 默认卡片保持 3:4 比例 + 信息条，hover 不再拉高整行</div>
+            <div>· 收藏按钮从卡片内迁移到缩略图右上角</div>
+            <div>· 落地页建立：landing.html 作为入口，含模块导航 / 版本切换 / 快照画廊 / 数据模型 / API 契约</div>
+          </div>
+        </div>
+
+        <!-- v0.9.0 -->
+        <div class="relative">
+          <div class="absolute -left-[29px] top-1 w-3 h-3 bg-bg2 border-2 border-faint rounded-full ring-4 ring-white"></div>
+          <div class="flex items-baseline gap-3 flex-wrap">
+            <span class="px-2 h-6 rounded text-[11px] font-bold bg-bg2 text-muted inline-flex items-center">v0.9.0</span>
+            <span class="text-[13px] font-bold text-muted">2026-07-04 · 演员档期重构</span>
+          </div>
+          <div class="mt-2 space-y-1 text-[12px] text-muted">
+            <div>· 详情页"试镜日程"Tab → "演员档期"Tab</div>
+            <div>· 月历视图 + 隐私脱敏规则（仅占用/可约，不展示剧组名）</div>
+            <div>· 关联项目 tab 丰富：2 个进行中 + 5 部历史 + 进度条</div>
+            <div>· 作品集 tab 完整 12 部作品</div>
+          </div>
+        </div>
+
+        <!-- v0.8.0 -->
+        <div class="relative">
+          <div class="absolute -left-[29px] top-1 w-3 h-3 bg-bg2 border-2 border-faint rounded-full ring-4 ring-white"></div>
+          <div class="flex items-baseline gap-3 flex-wrap">
+            <span class="px-2 h-6 rounded text-[11px] font-bold bg-bg2 text-muted inline-flex items-center">v0.8.0</span>
+            <span class="text-[13px] font-bold text-muted">2026-07-04 · 基础原型</span>
+          </div>
+          <div class="mt-2 space-y-1 text-[12px] text-muted">
+            <div>· 三个核心页面：列表 / 详情 / 对比</div>
+            <div>· Topbar 通行（搜索 + 筛选 + 视图切换 + 新增）</div>
+            <div>· 左侧筛选抽屉（含类型/年龄/价格/档期）</div>
+            <div>· 卡片默认态：3:4 大照片 + 下方姓名/参演数/类型chip</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="border-t border-line bg-white">
+  <div class="max-w-7xl mx-auto px-8 py-10">
+    <div class="grid grid-cols-12 gap-8">
+      <div class="col-span-12 md:col-span-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-ink flex items-center justify-center"><i class="fa-solid fa-clapperboard text-white text-sm"></i></div>
+          <span class="font-bold text-[15px] tracking-tight">剧管家 · Design System</span>
+        </div>
+        <p class="mt-3 text-[12px] text-muted leading-relaxed max-w-md">
+          短剧剧组管理后台 · 产品设计系统与文档入口。所有原型页面、交互状态快照、数据模型、API 契约的统一查阅处。
+        </p>
+      </div>
+      <div class="col-span-6 md:col-span-3">
+        <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-3">导航</div>
+        <ul class="space-y-1.5 text-[12px]">
+          <li><a href="index.html" class="text-muted hover:text-ink transition">演员库主页</a></li>
+          <li><a href="pages/actor-detail.html" class="text-muted hover:text-ink transition">演员详情</a></li>
+          <li><a href="pages/compare.html" class="text-muted hover:text-ink transition">演员对比</a></li>
+          <li><a href="mini-app.html" class="text-muted hover:text-ink transition">演员端小程序</a></li>
+          <li><a href="contract-admin.html" class="text-muted hover:text-ink transition">声明/协议管理</a></li>
+          <li><a href="../docs/prd-mini-app.md" class="text-muted hover:text-ink transition">小程序 PRD</a></li>
+          <li><a href="../docs/prd-contract-admin.md" class="text-muted hover:text-ink transition">协议管理 PRD</a></li>
+          <li><a href="../docs/prd.md" class="text-muted hover:text-ink transition">PC 端 PRD</a></li>
+        </ul>
+      </div>
+      <div class="col-span-6 md:col-span-4">
+        <div class="text-[10px] uppercase tracking-wider text-faint font-bold mb-3">版本</div>
+        <ul class="space-y-1.5 text-[12px]">
+          <li class="flex items-center gap-2"><span class="ver-pill text-white px-1.5 h-5 rounded text-[10px] font-bold inline-flex items-center">v1.2.0</span><span class="text-muted">2026-07-05 · 当前</span></li>
+          <li class="flex items-center gap-2"><span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted inline-flex items-center">v1.1.0</span><span class="text-muted">2026-07-05</span></li>
+          <li class="flex items-center gap-2"><span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted inline-flex items-center">v1.0.0</span><span class="text-muted">2026-07-05</span></li>
+          <li class="flex items-center gap-2"><span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted inline-flex items-center">v0.9.0</span><span class="text-muted">2026-07-04</span></li>
+          <li class="flex items-center gap-2"><span class="px-1.5 h-5 rounded text-[10px] font-bold bg-bg2 text-muted inline-flex items-center">v0.8.0</span><span class="text-muted">2026-07-04</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="mt-8 pt-6 border-t border-line flex items-center justify-between text-[11px] text-muted">
+      <span>© 2026 剧管家 · 仅供内部设计与开发协作使用</span>
+      <span>Built with Mavis · 2026-07-05</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // version dropdown
+  function toggleVerDropdown() {
+    document.getElementById('verDropdown').classList.toggle('hidden');
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.relative')) {
+      document.getElementById('verDropdown')?.classList.add('hidden');
+    }
+  });
+
+  // sidebar active link on scroll
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = ['module-actor-library','module-projects','module-schedule','module-audition','module-dashboard'];
+  window.addEventListener('scroll', () => {
+    const scrollPos = window.scrollY + 200;
+    let current = sections[0];
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= scrollPos) current = id;
+    }
+    navLinks.forEach(l => {
+      const target = l.getAttribute('href')?.replace('#','');
+      l.classList.toggle('active', target === current);
+      if (target !== current) {
+        l.classList.add('text-muted');
+        l.classList.remove('text-ink');
+      } else {
+        l.classList.remove('text-muted');
+        l.classList.add('text-ink');
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

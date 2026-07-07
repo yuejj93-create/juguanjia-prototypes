@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>演员对比 · 剧瞳 Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { brand:'#F59E0B', ink:'#18181B', muted:'#71717A', faint:'#A1A1AA', line:'#E4E4E7', bg:'#FAFAF9', bg2:'#F4F4F5' },
+            fontFamily: { sans: ['Inter','Noto Sans SC','-apple-system','system-ui','sans-serif'] },
+            boxShadow: { soft:'0 1px 2px rgba(24,24,27,.04), 0 4px 12px rgba(24,24,27,.04)', pop:'0 4px 8px rgba(24,24,27,.06), 0 20px 40px rgba(24,24,27,.10)', card:'0 1px 2px rgba(24,24,27,.04), 0 8px 24px rgba(24,24,27,.06)' }
+          }
+        }
+      }
+    </script>
+    <style>
+      html,body { font-family:'Inter','Noto Sans SC',-apple-system,system-ui,sans-serif; background:#FAFAF9; color:#18181B; }
+      ::-webkit-scrollbar { width:10px; height:10px; }
+      ::-webkit-scrollbar-thumb { background:#E4E4E7; border-radius:999px; border:2px solid #FAFAF9; }
+      ::-webkit-scrollbar-thumb:hover { background:#A1A1AA; }
+      img { background:#F4F4F5; }
+      .hairline { box-shadow: inset 0 0 0 1px rgba(228,228,231,1); }
+      @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+      .fade-up { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+
+      .col-cell { transition: background .2s; }
+      .col-cell:hover { background: #FAFAF9; }
+
+      .diff-cell { position: relative; }
+      .diff-cell::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:18px; background:#F59E0B; border-radius:0 2px 2px 0; }
+
+      .avatar { position: relative; }
+      .avatar::after { content:''; position:absolute; inset:-3px; border-radius:999px; background: linear-gradient(135deg, #F59E0B, #EC4899); z-index:-1; opacity:0; transition: opacity .2s; }
+      .col-cell:hover .avatar::after { opacity:1; }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+<!-- ============ TOPBAR ============ -->
+<header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-line">
+  <div class="flex items-center h-16 px-6">
+    <div class="flex items-center gap-6 w-[340px] shrink-0">
+      <a href="../index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-ink flex items-center justify-center"><i class="fa-solid fa-clapperboard text-white text-sm"></i></div>
+        <span class="font-bold text-[15px] tracking-tight">剧瞳 <span class="text-muted font-medium">Studio</span></span>
+      </a>
+      <div class="text-[13px] text-muted flex items-center gap-1.5">
+        <a href="../index.html" class="hover:text-ink">资源管理</a>
+        <i class="fa-solid fa-chevron-right text-[9px] text-faint"></i>
+        <a href="../index.html" class="hover:text-ink">演员库</a>
+        <i class="fa-solid fa-chevron-right text-[9px] text-faint"></i>
+        <span class="text-ink font-medium">对比</span>
+      </div>
+    </div>
+    <div class="flex-1 flex justify-center">
+      <div class="relative w-[480px] max-w-full">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-faint text-sm"></i>
+        <input type="text" placeholder="搜索演员姓名、手机号、角色名…" class="w-full h-10 pl-11 pr-4 bg-bg2 border border-transparent rounded-xl text-[13px] placeholder:text-faint focus:bg-white focus:border-line focus:outline-none focus:ring-2 focus:ring-brand/15 transition"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 w-[460px] justify-end">
+      <button class="relative h-10 px-3.5 bg-bg2 hover:bg-line/60 rounded-xl text-[13px] font-medium flex items-center gap-2 transition">
+        <i class="fa-solid fa-sliders text-[12px]"></i><span>筛选</span>
+      </button>
+      <div class="flex p-1 bg-bg2 rounded-xl">
+        <button class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center"><i class="fa-solid fa-grid-2 text-[12px]"></i></button>
+        <button class="w-8 h-8 rounded-lg text-muted flex items-center justify-center"><i class="fa-solid fa-list text-[12px]"></i></button>
+      </div>
+      <button class="w-10 h-10 rounded-xl hover:bg-bg2 flex items-center justify-center relative"><i class="fa-regular fa-bell text-[14px]"></i><span class="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-brand rounded-full"></span></button>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-200 to-rose-300 flex items-center justify-center font-bold text-ink text-[13px] ml-1 cursor-pointer">HY</div>
+      <button class="ml-2 h-10 px-4 bg-ink hover:bg-zinc-800 text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 transition active:scale-95"><i class="fa-solid fa-plus text-[11px]"></i>新增演员</button>
+    </div>
+  </div>
+</header>
+
+<div class="flex">
+  <!-- side nav -->
+  <aside class="w-16 hover:w-56 transition-all duration-300 bg-white border-r border-line sticky top-16 h-[calc(100vh-64px)] overflow-hidden group/side flex-shrink-0">
+    <nav class="py-4 px-3 flex flex-col gap-1">
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-house text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">工作台</span></a>
+      <a href="../index.html" class="flex items-center gap-3 h-10 px-3 rounded-xl bg-bg2 text-ink transition"><i class="fa-solid fa-users text-[14px] w-5 text-center text-brand"></i><span class="text-[13px] font-semibold whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">演员库</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-clapperboard text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">剧组管理</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-calendar-check text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">试镜日程</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-chart-line text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">数据看板</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-gear text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">设置</span></a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+
+    <!-- ============ HEADER ============ -->
+    <section class="px-8 pt-8 pb-4 fade-up">
+      <a href="../index.html" class="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink mb-4">
+        <i class="fa-solid fa-arrow-left text-[10px]"></i>返回演员库
+      </a>
+      <div class="flex items-end justify-between flex-wrap gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 mb-2 px-2.5 h-6 bg-brand/10 text-brand rounded-md text-[11px] font-bold uppercase tracking-wider">
+            <i class="fa-solid fa-arrow-right-arrow-left text-[9px]"></i>对比模式
+          </div>
+          <h1 class="text-3xl font-bold tracking-tight">演员对比 · <span class="text-muted">已选 4 人</span></h1>
+          <p class="mt-2 text-[14px] text-muted">横向对比候选演员的关键属性，辅助导演选角决策。</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="h-10 px-4 bg-white border border-line rounded-xl text-[13px] font-medium flex items-center gap-2 hover:bg-bg2 transition">
+            <i class="fa-solid fa-arrow-rotate-left text-[11px]"></i>重置
+          </button>
+          <button class="h-10 px-4 bg-white border border-line rounded-xl text-[13px] font-medium flex items-center gap-2 hover:bg-bg2 transition">
+            <i class="fa-solid fa-filter text-[11px]"></i>只显示差异
+          </button>
+          <button class="h-10 px-4 bg-ink text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 hover:bg-zinc-800 transition">
+            <i class="fa-solid fa-file-export text-[11px]"></i>导出对比报告
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMPARE TABLE ============ -->
+    <section class="px-8 pb-16 fade-up" style="animation-delay:.1s">
+      <div class="bg-white rounded-2xl shadow-card hairline overflow-hidden">
+        <!-- sticky header row: avatars -->
+        <div class="grid sticky top-16 z-10 bg-white border-b border-line" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+          <div class="p-5 flex items-end text-[11px] text-muted uppercase tracking-wider font-semibold">属性</div>
+
+          <!-- actor col header -->
+          <div class="col-cell relative p-5 border-l border-line">
+            <button class="absolute top-3 right-3 w-7 h-7 rounded-full hover:bg-bg2 flex items-center justify-center text-faint hover:text-ink transition"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+            <div class="avatar w-20 h-20 rounded-full overflow-hidden bg-bg2 mb-3 ring-2 ring-white shadow-card">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop" class="w-full h-full object-cover"/>
+            </div>
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold"><i class="fa-solid fa-star text-[8px]"></i>4.9</span>
+            </div>
+            <div class="text-[16px] font-bold tracking-tight">张颜</div>
+            <div class="mt-0.5 text-[11px] text-muted">27 岁 · 187cm · 北京</div>
+          </div>
+
+          <div class="col-cell relative p-5 border-l border-line">
+            <button class="absolute top-3 right-3 w-7 h-7 rounded-full hover:bg-bg2 flex items-center justify-center text-faint hover:text-ink transition"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+            <div class="avatar w-20 h-20 rounded-full overflow-hidden bg-bg2 mb-3 ring-2 ring-white shadow-card">
+              <img src="https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=200&h=200&fit=crop" class="w-full h-full object-cover"/>
+            </div>
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold"><i class="fa-solid fa-star text-[8px]"></i>4.7</span>
+            </div>
+            <div class="text-[16px] font-bold tracking-tight">阿政</div>
+            <div class="mt-0.5 text-[11px] text-muted">25 岁 · 182cm · 北京</div>
+          </div>
+
+          <div class="col-cell relative p-5 border-l border-line">
+            <button class="absolute top-3 right-3 w-7 h-7 rounded-full hover:bg-bg2 flex items-center justify-center text-faint hover:text-ink transition"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+            <div class="avatar w-20 h-20 rounded-full overflow-hidden bg-bg2 mb-3 ring-2 ring-white shadow-card">
+              <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200&h=200&fit=crop" class="w-full h-full object-cover"/>
+            </div>
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold"><i class="fa-solid fa-star text-[8px]"></i>4.8</span>
+            </div>
+            <div class="text-[16px] font-bold tracking-tight">林溪</div>
+            <div class="mt-0.5 text-[11px] text-muted">29 岁 · 181cm · 北京</div>
+          </div>
+
+          <div class="col-cell relative p-5 border-l border-line">
+            <button class="absolute top-3 right-3 w-7 h-7 rounded-full hover:bg-bg2 flex items-center justify-center text-faint hover:text-ink transition"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+            <div class="avatar w-20 h-20 rounded-full overflow-hidden bg-bg2 mb-3 ring-2 ring-white shadow-card">
+              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop" class="w-full h-full object-cover"/>
+            </div>
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold"><i class="fa-solid fa-star text-[8px]"></i>4.8</span>
+            </div>
+            <div class="text-[16px] font-bold tracking-tight">南风</div>
+            <div class="mt-0.5 text-[11px] text-muted">30 岁 · 185cm · 北京</div>
+          </div>
+        </div>
+
+        <!-- body rows -->
+        <div class="divide-y divide-line text-[13px]">
+          <!-- row template -->
+          <!-- 类型 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">演员类型</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold border border-indigo-100"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span></div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold border border-indigo-100"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span></div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold border border-indigo-100"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span></div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold border border-indigo-100"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span></div>
+          </div>
+
+          <!-- 年龄 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">年龄</div>
+            <div class="px-5 py-4 border-l border-line flex items-center font-semibold">27 岁</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center font-semibold">25 岁</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center font-semibold">29 岁</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center font-semibold">30 岁</div>
+          </div>
+
+          <!-- 身高 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">身高 / 体重</div>
+            <div class="px-5 py-4 border-l border-line flex items-center font-semibold">187 / 67</div>
+            <div class="px-5 py-4 border-l border-line flex items-center font-semibold">182 / 68</div>
+            <div class="px-5 py-4 border-l border-line flex items-center font-semibold">181 / 70</div>
+            <div class="px-5 py-4 border-l border-line flex items-center font-semibold">185 / 78</div>
+          </div>
+
+          <!-- 日单价 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">日单价</div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="text-[16px] font-bold tracking-tight">¥4,200</span><span class="ml-1 text-[11px] text-muted">/天</span></div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="text-[16px] font-bold tracking-tight">¥3,800</span><span class="ml-1 text-[11px] text-muted">/天</span></div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="text-[16px] font-bold tracking-tight text-brand">¥4,800</span><span class="ml-1 text-[11px] text-muted">/天</span></div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="text-[16px] font-bold tracking-tight">¥4,600</span><span class="ml-1 text-[11px] text-muted">/天</span></div>
+          </div>
+
+          <!-- 好评率 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">好评率</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center gap-2">
+              <div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400 text-[11px]"></i><span class="font-semibold">4.9</span></div>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">98%</span>
+            </div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center gap-2">
+              <div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400 text-[11px]"></i><span class="font-semibold">4.7</span></div>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">94%</span>
+            </div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-2">
+              <div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400 text-[11px]"></i><span class="font-semibold">4.8</span></div>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">96%</span>
+            </div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-2">
+              <div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400 text-[11px]"></i><span class="font-semibold">4.8</span></div>
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold">96%</span>
+            </div>
+          </div>
+
+          <!-- 参演数 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">参演项目</div>
+            <div class="px-5 py-4 border-l border-line flex items-center font-semibold">12 部</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center font-semibold">18 部</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center font-semibold">19 部</div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center font-semibold">22 部</div>
+          </div>
+
+          <!-- 试镜通过率 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">试镜通过</div>
+            <div class="diff-cell px-5 py-4 border-l border-line">
+              <div class="flex items-center gap-2">
+                <div class="font-bold text-[14px]">86%</div>
+                <div class="flex-1 h-1.5 bg-bg2 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:86%"></div></div>
+              </div>
+            </div>
+            <div class="px-5 py-4 border-l border-line">
+              <div class="flex items-center gap-2">
+                <div class="font-bold text-[14px]">75%</div>
+                <div class="flex-1 h-1.5 bg-bg2 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:75%"></div></div>
+              </div>
+            </div>
+            <div class="px-5 py-4 border-l border-line">
+              <div class="flex items-center gap-2">
+                <div class="font-bold text-[14px]">80%</div>
+                <div class="flex-1 h-1.5 bg-bg2 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:80%"></div></div>
+              </div>
+            </div>
+            <div class="px-5 py-4 border-l border-line">
+              <div class="flex items-center gap-2">
+                <div class="font-bold text-[14px]">91%</div>
+                <div class="flex-1 h-1.5 bg-bg2 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:91%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 档期 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">8 月档期</div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-rose-50 text-rose-600 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-rose-500"></span>已锁定</span></div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-rose-50 text-rose-600 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-rose-500"></span>已锁定</span></div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-emerald-50 text-emerald-600 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>可约</span></div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-emerald-50 text-emerald-600 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>可约</span></div>
+          </div>
+
+          <!-- 位置 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">所在城市</div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-faint text-[11px]"></i>北京</div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-faint text-[11px]"></i>北京</div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-faint text-[11px]"></i>北京</div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-faint text-[11px]"></i>北京</div>
+          </div>
+
+          <!-- 签约 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">签约类型</div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>全职</span></div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>全职</span></div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>全职</span></div>
+            <div class="px-5 py-4 border-l border-line flex items-center"><span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>全职</span></div>
+          </div>
+
+          <!-- 特长 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">特长</div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-1 flex-wrap">
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">武术</span>
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">钢琴</span>
+            </div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center gap-1 flex-wrap">
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">唱歌</span>
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">跳舞</span>
+            </div>
+            <div class="px-5 py-4 border-l border-line flex items-center gap-1 flex-wrap">
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">武术</span>
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">游泳</span>
+            </div>
+            <div class="diff-cell px-5 py-4 border-l border-line flex items-center gap-1 flex-wrap">
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">外语</span>
+              <span class="px-1.5 h-5 inline-flex items-center bg-bg2 text-[10px] font-medium rounded">马术</span>
+            </div>
+          </div>
+
+          <!-- 操作 -->
+          <div class="grid hover:bg-bg2/40" style="grid-template-columns: 160px repeat(4, minmax(0,1fr));">
+            <div class="px-5 py-4 text-muted font-medium flex items-center">操作</div>
+            <div class="px-4 py-4 border-l border-line flex items-center gap-2">
+              <a href="actor-detail.html" class="flex-1 h-9 rounded-lg bg-white border border-line hover:bg-bg2 text-[12px] font-semibold flex items-center justify-center">查看详情</a>
+              <button class="flex-1 h-9 rounded-lg bg-ink text-white text-[12px] font-semibold">安排试镜</button>
+            </div>
+            <div class="px-4 py-4 border-l border-line flex items-center gap-2">
+              <a href="actor-detail.html" class="flex-1 h-9 rounded-lg bg-white border border-line hover:bg-bg2 text-[12px] font-semibold flex items-center justify-center">查看详情</a>
+              <button class="flex-1 h-9 rounded-lg bg-ink text-white text-[12px] font-semibold">安排试镜</button>
+            </div>
+            <div class="px-4 py-4 border-l border-line flex items-center gap-2">
+              <a href="actor-detail.html" class="flex-1 h-9 rounded-lg bg-white border border-line hover:bg-bg2 text-[12px] font-semibold flex items-center justify-center">查看详情</a>
+              <button class="flex-1 h-9 rounded-lg bg-ink text-white text-[12px] font-semibold">安排试镜</button>
+            </div>
+            <div class="px-4 py-4 border-l border-line flex items-center gap-2">
+              <a href="actor-detail.html" class="flex-1 h-9 rounded-lg bg-white border border-line hover:bg-bg2 text-[12px] font-semibold flex items-center justify-center">查看详情</a>
+              <button class="flex-1 h-9 rounded-lg bg-ink text-white text-[12px] font-semibold">安排试镜</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- add slot -->
+      <div class="mt-5 grid gap-5" style="grid-template-columns: 160px repeat(5, minmax(0,1fr));">
+        <div></div>
+        <button class="aspect-[5/3] rounded-2xl border-2 border-dashed border-line bg-white hover:bg-bg2 hover:border-brand/40 transition flex flex-col items-center justify-center gap-2 text-muted hover:text-ink">
+          <i class="fa-solid fa-plus text-[20px]"></i>
+          <span class="text-[13px] font-semibold">添加演员对比</span>
+          <span class="text-[11px]">最多支持 4 人</span>
+        </button>
+        <div></div><div></div><div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

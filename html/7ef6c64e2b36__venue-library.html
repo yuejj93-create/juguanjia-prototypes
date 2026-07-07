@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>场地库管理 - 剧管家</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafafa; --surface: #ffffff;
+      --line: #ebebeb; --line-soft: #f4f4f5;
+      --text: #18181b; --text-soft: #3f3f46;
+      --muted: #71717a; --muted-soft: #a1a1aa;
+      --primary: #2563eb; --primary-strong: #1d4ed8;
+      --primary-soft: rgba(37,99,235,.08);
+      --success: #10b981; --success-soft: rgba(16,185,129,.10);
+      --warning: #f59e0b; --warning-soft: rgba(245,158,11,.12);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:'Outfit',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;line-height:1.55;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+    svg{display:block}
+    .app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+
+    /* sidebar */
+    .sidebar{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+    .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+    .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .brand-mark svg{width:18px;height:18px}
+    .brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;line-height:1.2}
+    .brand-name small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:1px}
+    .nav-group{margin-bottom:18px}
+    .nav-label{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 10px 8px}
+    .nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--text-soft);text-decoration:none;font-weight:500;font-size:13.5px;margin-bottom:2px;transition:background .15s}
+    .nav a:hover{background:var(--line-soft);color:var(--text)}
+    .nav a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+    .nav a svg{width:16px;height:16px;opacity:.75;flex-shrink:0}
+    .nav a.active svg{opacity:1}
+    .nav .badge{margin-left:auto;font-size:10px;padding:2px 7px;background:var(--success);color:#fff;border-radius:4px;font-weight:600}
+    .user-card{margin-top:auto;display:flex;align-items:center;gap:10px;padding:14px 8px 4px;border-top:1px solid var(--line)}
+    .avatar{width:36px;height:36px;border-radius:50%;background:#d97706;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex-shrink:0}
+    .user-name{font-weight:600;font-size:13px}
+    .user-role{font-size:11.5px;color:var(--muted)}
+
+    /* main */
+    .main{padding:26px 38px 64px;max-width:1400px;width:100%}
+    .page-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:26px}
+    .breadcrumb{font-size:12.5px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+    .breadcrumb svg{width:12px;height:12px}
+    .page-header h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+    .subtitle{color:var(--muted);font-size:13.5px}
+    .header-actions{display:flex;gap:10px;flex-shrink:0}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;font-family:inherit;font-size:13.5px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;white-space:nowrap}
+    .btn svg{width:15px;height:15px}
+    .btn-secondary{background:var(--surface);color:var(--text-soft);border-color:var(--line)}
+    .btn-secondary:hover{background:var(--line-soft);color:var(--text)}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:var(--primary-strong)}
+
+    /* KPI */
+    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden}
+    .kpi-label{font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:10px}
+    .kpi-value{font-size:30px;font-weight:700;letter-spacing:-.02em;font-family:'JetBrains Mono',monospace;line-height:1}
+    .kpi-trend{font-size:11.5px;margin-top:8px;font-weight:500;color:var(--muted)}
+    .kpi-trend.up{color:var(--success)}
+    .kpi-icon{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+    .kpi-icon svg{width:16px;height:16px}
+    .kpi-icon.blue{background:var(--primary-soft);color:var(--primary)}
+    .kpi-icon.green{background:var(--success-soft);color:var(--success)}
+    .kpi-icon.orange{background:var(--warning-soft);color:var(--warning)}
+    .kpi-icon.gray{background:var(--line-soft);color:var(--muted)}
+
+    /* filters */
+    .filters{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+    .search{flex:1;min-width:240px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:38px}
+    .search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+    .search svg{width:15px;height:15px;color:var(--muted)}
+    .search input{border:none;outline:none;background:transparent;font-family:inherit;font-size:13.5px;flex:1;color:var(--text)}
+    .search input::placeholder{color:var(--muted-soft)}
+    .select{height:38px;padding:0 32px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:inherit;font-size:13.5px;color:var(--text-soft);appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2.5'><path d='m6 9 6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
+    .select:hover{background-color:var(--line-soft)}
+
+    /* table */
+    .table-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+    .table-toolbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px}
+    .toolbar-info{color:var(--muted)}
+    .toolbar-info strong{color:var(--text);font-weight:600}
+    .toolbar-right{display:flex;gap:6px}
+    .icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid transparent;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .15s}
+    .icon-btn:hover{background:var(--line-soft);color:var(--text)}
+    .icon-btn svg{width:15px;height:15px}
+    table{width:100%;border-collapse:collapse;font-size:13.5px}
+    thead th{text-align:left;font-weight:500;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+    tbody td{padding:14px 16px;border-bottom:1px solid var(--line-soft);color:var(--text-soft);vertical-align:middle}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr{transition:background .12s}
+    tbody tr:hover{background:var(--bg)}
+
+    .venue-cell{display:flex;align-items:center;gap:12px}
+    .venue-thumb{width:40px;height:40px;border-radius:9px;background:#e0f2fe;color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .venue-thumb.outdoor{background:#fef3c7;color:#d97706}
+    .venue-thumb.scenery{background:#d1fae5;color:#059669}
+    .venue-thumb svg{width:18px;height:18px}
+    .venue-name{font-weight:600;color:var(--text);line-height:1.3}
+    .venue-id{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;letter-spacing:.02em}
+
+    .tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:500;white-space:nowrap}
+    .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+    .tag.success{background:var(--success-soft);color:#047857}
+    .tag.warning{background:var(--warning-soft);color:#b45309}
+    .tag.gray{background:var(--line-soft);color:var(--muted)}
+
+    .price{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);font-size:13.5px}
+    .price-sub{display:block;font-weight:400;color:var(--muted);font-family:'Outfit',sans-serif;font-size:11px;margin-top:2px}
+
+    .rating{display:inline-flex;align-items:center;gap:3px;color:var(--warning);font-weight:600;font-family:'JetBrains Mono',monospace;font-size:13px}
+    .rating svg{width:13px;height:13px;fill:currentColor}
+    .rating-count{color:var(--muted);font-weight:400;font-size:11.5px;margin-left:2px;font-family:'Outfit',sans-serif}
+
+    .row-actions{display:flex;gap:4px;justify-content:flex-end}
+    .row-actions a{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;transition:all .15s}
+    .row-actions a:hover{background:var(--line-soft);color:var(--text)}
+    .row-actions a svg{width:14px;height:14px}
+
+    .pagination{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+    .pages{display:flex;gap:4px}
+    .page-btn{min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-family:inherit;font-size:12.5px;color:var(--text-soft);cursor:pointer;transition:all .15s}
+    .page-btn:hover{background:var(--line-soft)}
+    .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+    @media (max-width:1100px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:768px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto}.main{padding:20px}.kpi-row{grid-template-columns:1fr}.page-header{flex-direction:column;align-items:flex-start}.table-card{overflow-x:auto}table{min-width:880px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- ─── Sidebar ─── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></div>
+      <div class="brand-name">剧管家<small>Drama Studio</small></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group"><div class="nav-label">剧管家</div>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>首页</a>
+      </div>
+      <div class="nav-group"><div class="nav-label">项目管理</div>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>项目列表</a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>项目场地</a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>场记单</a>
+      </div>
+      <div class="nav-group"><div class="nav-label">资源管理</div>
+        <a href="#" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>场地库<span class="badge">NEW</span></a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>预约记录</a>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>器材管理</a>
+      </div>
+      <div class="nav-group"><div class="nav-label">系统</div>
+        <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>系统管理</a>
+      </div>
+    </nav>
+    <div class="user-card">
+      <div class="avatar">A</div>
+      <div><div class="user-name">管理员</div><div class="user-role">Super Admin</div></div>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─── -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="breadcrumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>资源管理 / 场地库</div>
+        <h1>场地库管理</h1>
+        <p class="subtitle">统一管理所有拍摄场地资源 · 影棚、实景、外景 3 类共 42 处</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>导出列表</button>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增场地</button>
+      </div>
+    </div>
+
+    <!-- KPI -->
+    <section class="kpi-row">
+      <div class="kpi"><div class="kpi-label">场地总数</div><div class="kpi-value">42</div><div class="kpi-trend up">↑ +3 本月新增</div><div class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div></div>
+      <div class="kpi"><div class="kpi-label">可用场地</div><div class="kpi-value">18</div><div class="kpi-trend">占用率 43%</div><div class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+      <div class="kpi"><div class="kpi-label">预约中</div><div class="kpi-value">15</div><div class="kpi-trend">7 天内到期 4 个</div><div class="kpi-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div></div>
+      <div class="kpi"><div class="kpi-label">维护中</div><div class="kpi-value">9</div><div class="kpi-trend">2 个即将完成</div><div class="kpi-icon gray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div>
+    </section>
+
+    <!-- Filters -->
+    <div class="filters">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="搜索场地名称 / 地址 / 编号…"></div>
+      <select class="select"><option>全部类型</option><option>影棚</option><option>实景</option><option>外景</option></select>
+      <select class="select"><option>全部地区</option><option>北京</option><option>上海</option><option>浙江</option><option>江苏</option><option>海南</option></select>
+      <select class="select"><option>全部状态</option><option>可用</option><option>预约中</option><option>维护中</option></select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <div class="toolbar-info">共 <strong>42</strong> 个场地 · 显示 1-12</div>
+        <div class="toolbar-right">
+          <button class="icon-btn" title="刷新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+          <button class="icon-btn" title="列设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg></button>
+          <button class="icon-btn" title="密度"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>场地</th><th>类型</th><th>地区</th><th>面积</th><th>容量</th><th>日租金</th><th>状态</th><th>评分</th><th style="text-align:right">操作</th></tr></thead>
+        <tbody><tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">朝阳 A 影棚</div><div class="venue-id">VEN-2024-001</div></div></div></td>
+            <td>影棚</td><td>北京 · 朝阳</td><td>800 m²</td><td>120 人</td>
+            <td><span class="price">¥18,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag success">可用</span></td>
+            <td><span class="rating">4.8<span class="rating-count">(42)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb outdoor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="venue-name">上海外滩外景</div><div class="venue-id">VEN-2024-002</div></div></div></td>
+            <td>外景</td><td>上海 · 黄浦</td><td>户外</td><td>—</td>
+            <td><span class="price">¥35,000</span><span class="price-sub">需审批</span></td>
+            <td><span class="tag warning">预约中</span></td>
+            <td><span class="rating">4.9<span class="rating-count">(28)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">横店明清宫苑</div><div class="venue-id">VEN-2024-003</div></div></div></td>
+            <td>实景</td><td>浙江 · 东阳</td><td>5,000 m²</td><td>800 人</td>
+            <td><span class="price">¥120,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag gray">维护中</span></td>
+            <td><span class="rating">4.7<span class="rating-count">(156)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">怀柔 B 影棚</div><div class="venue-id">VEN-2024-004</div></div></div></td>
+            <td>影棚</td><td>北京 · 怀柔</td><td>1,200 m²</td><td>200 人</td>
+            <td><span class="price">¥28,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag success">可用</span></td>
+            <td><span class="rating">4.6<span class="rating-count">(38)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb scenery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="venue-name">三亚海棠湾海岸</div><div class="venue-id">VEN-2024-005</div></div></div></td>
+            <td>外景</td><td>海南 · 三亚</td><td>户外 200m</td><td>—</td>
+            <td><span class="price">¥45,000</span><span class="price-sub">需审批</span></td>
+            <td><span class="tag success">可用</span></td>
+            <td><span class="rating">4.9<span class="rating-count">(67)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">上海车墩影视基地</div><div class="venue-id">VEN-2024-006</div></div></div></td>
+            <td>实景</td><td>上海 · 闵行</td><td>1,500 m²</td><td>300 人</td>
+            <td><span class="price">¥48,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag warning">预约中</span></td>
+            <td><span class="rating">4.5<span class="rating-count">(89)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">象山影视城</div><div class="venue-id">VEN-2024-007</div></div></div></td>
+            <td>实景</td><td>浙江 · 宁波</td><td>3,000 m²</td><td>600 人</td>
+            <td><span class="price">¥68,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag success">可用</span></td>
+            <td><span class="rating">4.7<span class="rating-count">(112)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">杭州宋城</div><div class="venue-id">VEN-2024-008</div></div></div></td>
+            <td>实景</td><td>浙江 · 杭州</td><td>2,000 m²</td><td>400 人</td>
+            <td><span class="price">¥55,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag gray">维护中</span></td>
+            <td><span class="rating">4.6<span class="rating-count">(94)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">无锡三国城</div><div class="venue-id">VEN-2024-009</div></div></div></td>
+            <td>实景</td><td>江苏 · 无锡</td><td>1,800 m²</td><td>350 人</td>
+            <td><span class="price">¥52,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag warning">预约中</span></td>
+            <td><span class="rating">4.5<span class="rating-count">(76)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb outdoor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="venue-name">怀柔水库外景</div><div class="venue-id">VEN-2024-010</div></div></div></td>
+            <td>外景</td><td>北京 · 怀柔</td><td>户外 500m</td><td>—</td>
+            <td><span class="price">¥22,000</span><span class="price-sub">需审批</span></td>
+            <td><span class="tag success">可用</span></td>
+            <td><span class="rating">4.4<span class="rating-count">(31)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/></svg></div><div><div class="venue-name">横店红军长征博览城</div><div class="venue-id">VEN-2024-011</div></div></div></td>
+            <td>实景</td><td>浙江 · 东阳</td><td>4,500 m²</td><td>700 人</td>
+            <td><span class="price">¥98,000</span><span class="price-sub">含税</span></td>
+            <td><span class="tag success">可用</span></td>
+            <td><span class="rating">4.6<span class="rating-count">(58)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+          <tr>
+            <td><div class="venue-cell"><div class="venue-thumb outdoor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="venue-name">苏州同里古镇</div><div class="venue-id">VEN-2024-012</div></div></div></td>
+            <td>外景</td><td>江苏 · 苏州</td><td>户外街区</td><td>—</td>
+            <td><span class="price">¥38,000</span><span class="price-sub">需审批</span></td>
+            <td><span class="tag success">可用</span></td>
+            <td><span class="rating">4.8<span class="rating-count">(102)</span></span></td>
+            <td><div class="row-actions">
+              <a href="#" title="查看"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+              <a href="#" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></a>
+              <a href="#" title="更多"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <div>每页显示 12 条 · 共 42 条</div>
+        <div class="pages">
+          <button class="page-btn">‹</button>
+          <button class="page-btn active">1</button>
+          <button class="page-btn">2</button>
+          <button class="page-btn">3</button>
+          <button class="page-btn">4</button>
+          <button class="page-btn">›</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

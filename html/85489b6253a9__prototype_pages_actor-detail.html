@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>张颜 · 演员详情 · 剧管家</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: { brand:'#F59E0B', ink:'#18181B', muted:'#71717A', faint:'#A1A1AA', line:'#E4E4E7', bg:'#FAFAF9', bg2:'#F4F4F5' },
+            fontFamily: { sans: ['Inter','Noto Sans SC','-apple-system','system-ui','sans-serif'] },
+            boxShadow: { soft:'0 1px 2px rgba(24,24,27,.04), 0 4px 12px rgba(24,24,27,.04)', pop:'0 4px 8px rgba(24,24,27,.06), 0 20px 40px rgba(24,24,27,.10)', card:'0 1px 2px rgba(24,24,27,.04), 0 8px 24px rgba(24,24,27,.06)' }
+          }
+        }
+      }
+    </script>
+    <style>
+      html,body { font-family:'Inter','Noto Sans SC',-apple-system,system-ui,sans-serif; background:#FAFAF9; color:#18181B; }
+      ::-webkit-scrollbar { width:10px; height:10px; }
+      ::-webkit-scrollbar-thumb { background:#E4E4E7; border-radius:999px; border:2px solid #FAFAF9; }
+      ::-webkit-scrollbar-thumb:hover { background:#A1A1AA; }
+      img { background:#F4F4F5; }
+      .hairline { box-shadow: inset 0 0 0 1px rgba(228,228,231,1); }
+      @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+      .fade-up { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+      .tab-btn { transition: all .2s; }
+      .tab-btn.active { color:#18181B; }
+      .tab-btn.active::after { content:''; display:block; position:absolute; left:0; right:0; bottom:-1px; height:2px; background:#18181B; }
+      .timeline-dot { position:absolute; left:-7px; top:6px; width:12px; height:12px; border-radius:999px; background:#F59E0B; box-shadow: 0 0 0 3px white, 0 0 0 4px #FDE68A; }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+<!-- ============ TOPBAR ============ -->
+<header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-line">
+  <div class="flex items-center h-16 px-6">
+    <div class="flex items-center gap-6 w-[340px] shrink-0">
+      <a href="../index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-ink flex items-center justify-center"><i class="fa-solid fa-clapperboard text-white text-sm"></i></div>
+        <span class="font-bold text-[15px] tracking-tight">剧管家 <span class="text-muted font-medium">Studio</span></span>
+      </a>
+      <div class="text-[13px] text-muted flex items-center gap-1.5">
+        <a href="../index.html" class="hover:text-ink">资源管理</a>
+        <i class="fa-solid fa-chevron-right text-[9px] text-faint"></i>
+        <a href="../index.html" class="hover:text-ink">演员库</a>
+        <i class="fa-solid fa-chevron-right text-[9px] text-faint"></i>
+        <span class="text-ink font-medium">张颜</span>
+      </div>
+    </div>
+    <div class="flex-1 flex justify-center">
+      <div class="relative w-[480px] max-w-full">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-faint text-sm"></i>
+        <input type="text" placeholder="搜索演员姓名、手机号、角色名…" class="w-full h-10 pl-11 pr-4 bg-bg2 border border-transparent rounded-xl text-[13px] placeholder:text-faint focus:bg-white focus:border-line focus:outline-none focus:ring-2 focus:ring-brand/15 transition"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 w-[460px] justify-end">
+      <button class="relative h-10 px-3.5 bg-bg2 hover:bg-line/60 rounded-xl text-[13px] font-medium flex items-center gap-2 transition">
+        <i class="fa-solid fa-sliders text-[12px]"></i><span>筛选</span>
+      </button>
+      <div class="flex p-1 bg-bg2 rounded-xl">
+        <button class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center"><i class="fa-solid fa-grid-2 text-[12px]"></i></button>
+        <button class="w-8 h-8 rounded-lg text-muted flex items-center justify-center"><i class="fa-solid fa-list text-[12px]"></i></button>
+      </div>
+      <button class="w-10 h-10 rounded-xl hover:bg-bg2 flex items-center justify-center relative"><i class="fa-regular fa-bell text-[14px]"></i><span class="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-brand rounded-full"></span></button>
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-200 to-rose-300 flex items-center justify-center font-bold text-ink text-[13px] ml-1 cursor-pointer">HY</div>
+      <button class="ml-2 h-10 px-4 bg-ink hover:bg-zinc-800 text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 transition active:scale-95"><i class="fa-solid fa-plus text-[11px]"></i>新增演员</button>
+    </div>
+  </div>
+</header>
+
+<div class="flex">
+  <!-- side nav -->
+  <aside class="w-16 hover:w-56 transition-all duration-300 bg-white border-r border-line sticky top-16 h-[calc(100vh-64px)] overflow-hidden group/side flex-shrink-0">
+    <nav class="py-4 px-3 flex flex-col gap-1">
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-house text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">工作台</span></a>
+      <a href="../index.html" class="flex items-center gap-3 h-10 px-3 rounded-xl bg-bg2 text-ink transition"><i class="fa-solid fa-users text-[14px] w-5 text-center text-brand"></i><span class="text-[13px] font-semibold whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">演员库</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-clapperboard text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">剧组管理</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-calendar-check text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">试镜日程</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-chart-line text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">数据看板</span></a>
+      <a href="#" class="flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition"><i class="fa-solid fa-gear text-[14px] w-5 text-center"></i><span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">设置</span></a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0">
+
+    <!-- ============ HERO ============ -->
+    <section class="px-8 pt-8 pb-6 fade-up">
+      <a href="../index.html" class="inline-flex items-center gap-1.5 text-[13px] text-muted hover:text-ink mb-5">
+        <i class="fa-solid fa-arrow-left text-[10px]"></i>返回演员库
+      </a>
+
+      <div class="grid grid-cols-12 gap-6">
+        <!-- cover -->
+        <div class="col-span-12 md:col-span-4 lg:col-span-3">
+          <div class="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-pop hairline bg-bg2">
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=800&h=1066&fit=crop" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 inline-flex items-center gap-1 h-6 px-2 bg-ink/85 backdrop-blur text-white rounded-md text-[10px] font-bold"><i class="fa-solid fa-crown text-amber-300 text-[9px]"></i>PRO</div>
+          </div>
+
+          <!-- quick actions -->
+          <div class="mt-4 grid grid-cols-4 gap-2">
+            <button class="aspect-square rounded-xl bg-white hairline hover:bg-bg2 flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-regular fa-heart text-[14px] text-rose-500"></i>
+              <span class="text-[10px] text-muted font-medium">收藏</span>
+            </button>
+            <button class="aspect-square rounded-xl bg-white hairline hover:bg-bg2 flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-solid fa-share-nodes text-[14px]"></i>
+              <span class="text-[10px] text-muted font-medium">分享</span>
+            </button>
+            <button class="aspect-square rounded-xl bg-white hairline hover:bg-bg2 flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-solid fa-download text-[14px]"></i>
+              <span class="text-[10px] text-muted font-medium">下载</span>
+            </button>
+            <button class="aspect-square rounded-xl bg-white hairline hover:bg-bg2 flex flex-col items-center justify-center gap-1 transition">
+              <i class="fa-solid fa-pen text-[14px]"></i>
+              <span class="text-[10px] text-muted font-medium">编辑</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- info -->
+        <div class="col-span-12 md:col-span-8 lg:col-span-9">
+          <div class="bg-white rounded-2xl shadow-card hairline p-7">
+            <div class="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold border border-indigo-100"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主</span>
+                  <span class="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>全职</span>
+                  <span class="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-amber-50 text-amber-700 text-[11px] font-bold"><i class="fa-solid fa-star text-[8px]"></i>4.9 · 98% 好评</span>
+                </div>
+                <h1 class="text-4xl font-bold tracking-tight">张颜</h1>
+                <p class="mt-2 text-[14px] text-muted flex items-center gap-3 flex-wrap">
+                  <span><i class="fa-solid fa-phone text-[11px] text-faint"></i> 199 9000 1237</span>
+                  <span class="w-1 h-1 rounded-full bg-line"></span>
+                  <span><i class="fa-solid fa-location-dot text-[11px] text-faint"></i> 北京 · 朝阳区</span>
+                  <span class="w-1 h-1 rounded-full bg-line"></span>
+                  <span><i class="fa-regular fa-clock text-[11px] text-faint"></i> 入库 2026-07-04</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button class="h-11 px-5 rounded-xl bg-white border border-line hover:bg-bg2 text-[13px] font-semibold flex items-center gap-2 transition">
+                  <i class="fa-solid fa-link text-[12px]"></i>关联到项目
+                </button>
+                <button class="h-11 px-5 rounded-xl bg-ink hover:bg-zinc-800 text-white text-[13px] font-semibold flex items-center gap-2 transition active:scale-95">
+                  <i class="fa-regular fa-calendar-check text-[12px]"></i>查看档期
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI grid -->
+            <div class="mt-7 grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="p-4 rounded-xl bg-bg2">
+                <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">参演项目</div>
+                <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl font-bold tracking-tight">12</span><span class="text-[11px] text-muted">部</span></div>
+                <div class="mt-1 text-[10px] text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up text-[8px]"></i> 较去年 +3</div>
+              </div>
+              <div class="p-4 rounded-xl bg-bg2">
+                <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">日单价</div>
+                <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl font-bold tracking-tight">¥4,200</span></div>
+                <div class="mt-1 text-[10px] text-muted">近 30 天均价</div>
+              </div>
+              <div class="p-4 rounded-xl bg-bg2">
+                <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">档期</div>
+                <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl font-bold tracking-tight">8.12 —</span></div>
+                <div class="mt-1 text-[10px] text-emerald-600 font-medium"><i class="fa-solid fa-circle text-[6px]"></i> 8 月可约</div>
+              </div>
+              <div class="p-4 rounded-xl bg-bg2">
+                <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">试镜通过</div>
+                <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl font-bold tracking-tight">86%</span></div>
+                <div class="mt-1 text-[10px] text-muted">12 / 14 次</div>
+              </div>
+            </div>
+
+            <!-- meta -->
+            <div class="mt-7 grid grid-cols-2 md:grid-cols-4 gap-y-4 gap-x-6">
+              <div><div class="text-[11px] text-muted">年龄</div><div class="mt-1 text-[14px] font-semibold">27 岁</div></div>
+              <div><div class="text-[11px] text-muted">身高 / 体重</div><div class="mt-1 text-[14px] font-semibold">187 cm · 67 kg</div></div>
+              <div><div class="text-[11px] text-muted">鞋码</div><div class="mt-1 text-[14px] font-semibold">43</div></div>
+              <div><div class="text-[11px] text-muted">语言</div><div class="mt-1 text-[14px] font-semibold">普通话 · 英语</div></div>
+              <div><div class="text-[11px] text-muted">特长</div><div class="mt-1 text-[14px] font-semibold">武术 · 钢琴 6 级</div></div>
+              <div><div class="text-[11px] text-muted">驾照</div><div class="mt-1 text-[14px] font-semibold">C1</div></div>
+              <div><div class="text-[11px] text-muted">签约机构</div><div class="mt-1 text-[14px] font-semibold">剧管家·合作艺人</div></div>
+              <div><div class="text-[11px] text-muted">经纪人</div><div class="mt-1 text-[14px] font-semibold">李梦琪 · 138****5566</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TABS ============ -->
+    <section class="px-8 mt-2 fade-up" style="animation-delay:.1s">
+      <div class="border-b border-line flex items-center gap-1">
+        <button data-tab="basic"     class="tab-btn active relative px-5 h-12 text-[14px] font-semibold flex items-center gap-2 text-muted hover:text-ink"><i class="fa-regular fa-user text-[13px]"></i>基本信息</button>
+        <button data-tab="portfolio" class="tab-btn relative px-5 h-12 text-[14px] font-semibold flex items-center gap-2 text-muted hover:text-ink"><i class="fa-solid fa-film text-[13px]"></i>作品集<span class="ml-1 px-1.5 h-5 bg-bg2 text-muted text-[10px] font-bold rounded flex items-center">12</span></button>
+        <button data-tab="schedule"  class="tab-btn relative px-5 h-12 text-[14px] font-semibold flex items-center gap-2 text-muted hover:text-ink"><i class="fa-regular fa-calendar text-[13px]"></i>演员档期<span class="ml-1 px-1.5 h-5 bg-bg2 text-muted text-[10px] font-bold rounded flex items-center">4</span></button>
+        <button data-tab="projects"  class="tab-btn relative px-5 h-12 text-[14px] font-semibold flex items-center gap-2 text-muted hover:text-ink"><i class="fa-solid fa-link text-[13px]"></i>关联项目<span class="ml-1 px-1.5 h-5 bg-bg2 text-muted text-[10px] font-bold rounded flex items-center">2</span></button>
+        <button data-tab="logs"      class="tab-btn relative px-5 h-12 text-[14px] font-semibold flex items-center gap-2 text-muted hover:text-ink"><i class="fa-regular fa-clock text-[13px]"></i>操作记录</button>
+      </div>
+    </section>
+
+    <!-- ============ TAB CONTENT ============ -->
+
+    <!-- TAB 1: BASIC INFO -->
+    <section data-panel="basic" class="tab-panel px-8 py-8 grid grid-cols-12 gap-6 fade-up" style="animation-delay:.15s">
+      <div class="col-span-12 lg:col-span-8 space-y-6">
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <h3 class="text-[14px] font-semibold mb-3">演员简介</h3>
+          <p class="text-[14px] leading-relaxed text-ink/80">
+            毕业于中央戏剧学院表演系，主攻现代都市与古装短剧。镜头感强、可塑性好，曾参与《长安风月录》《春熙往事》《浮光》3 部短剧主演。擅长细腻情感戏、武打动作戏，曾获 2024 短剧盛典"最佳新人男主"。
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <h3 class="text-[14px] font-semibold mb-4">技能 / 标签</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 古装</span>
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 现代都市</span>
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 武术</span>
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 钢琴</span>
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 情感戏</span>
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 普通话一级甲等</span>
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 英语 CET-6</span>
+            <span class="inline-flex items-center gap-1 h-7 px-3 bg-ink/5 text-ink text-[12px] font-medium rounded-lg"># 驾驶 C1</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[14px] font-semibold">最近活动</h3>
+            <button class="text-[12px] text-muted hover:text-ink">查看全部</button>
+          </div>
+          <div class="relative pl-6 border-l border-line space-y-5">
+            <div class="relative"><div class="timeline-dot"></div><div class="text-[13px] font-semibold">完成《长安风月录》第 32 场戏拍摄</div><div class="mt-0.5 text-[11px] text-muted">2026-07-03 18:42 · 横店影视城</div></div>
+            <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">通过《浮光》剧组试镜</div><div class="mt-0.5 text-[11px] text-muted">2026-06-28 14:00 · 导演：赵青 · 角色：男主·沈岸</div></div>
+            <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">档案更新：身高 187 cm · 体重 67 kg</div><div class="mt-0.5 text-[11px] text-muted">2026-06-15 09:12 · 操作人：李梦琪</div></div>
+            <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">入库《长安风月录》剧组</div><div class="mt-0.5 text-[11px] text-muted">2026-05-20 11:30 · 关联角色：男主·陆晏辞</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-span-12 lg:col-span-4 space-y-6">
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[14px] font-semibold">近期档期</h3>
+            <span class="text-[11px] text-emerald-600 font-bold"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full inline-block mr-1"></span>空闲中</span>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-rose-50 border border-rose-100">
+              <div class="w-10 h-10 rounded-lg bg-rose-100 text-rose-600 flex flex-col items-center justify-center leading-none"><span class="text-[14px] font-bold">8</span><span class="text-[9px] font-medium">月</span></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold">8 月 12 日 - 9 月 5 日</div>
+                <div class="text-[11px] text-muted">《浮光》剧组·男主·沈岸</div>
+              </div>
+              <span class="text-[10px] font-bold text-rose-600 bg-white px-2 h-5 rounded flex items-center">已锁定</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+              <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-600 flex flex-col items-center justify-center leading-none"><span class="text-[14px] font-bold">9</span><span class="text-[9px] font-medium">月</span></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold">9 月 6 日 - 9 月 30 日</div>
+                <div class="text-[11px] text-muted">可约</div>
+              </div>
+              <span class="text-[10px] font-bold text-emerald-600 bg-white px-2 h-5 rounded flex items-center">可约</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-bg2">
+              <div class="w-10 h-10 rounded-lg bg-white text-muted flex flex-col items-center justify-center leading-none"><span class="text-[14px] font-bold">10</span><span class="text-[9px] font-medium">月</span></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold">10 月 全月</div>
+                <div class="text-[11px] text-muted">可约</div>
+              </div>
+              <span class="text-[10px] font-bold text-muted bg-white px-2 h-5 rounded flex items-center">可约</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PORTFOLIO (作品集) -->
+    <section data-panel="portfolio" class="tab-panel hidden px-8 py-8 fade-up" style="animation-delay:.15s">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <h2 class="text-[16px] font-bold tracking-tight">张颜 作品集</h2>
+          <span class="text-[12px] text-muted">共 12 部 · 古装 7 · 现代 5</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="h-9 px-3 bg-white border border-line rounded-lg text-[12px] font-medium hover:bg-bg2 transition">全部类型</button>
+          <button class="h-9 px-3 bg-bg2 text-muted rounded-lg text-[12px] font-medium hover:bg-line/40">古装</button>
+          <button class="h-9 px-3 bg-bg2 text-muted rounded-lg text-[12px] font-medium hover:bg-line/40">现代</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+
+        <!-- card template -->
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/85 backdrop-blur text-white rounded text-[9px] font-bold">主演</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">长安风月录</div>
+              <div class="text-[10px] opacity-80">男主 · 陆晏辞</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2026 · 古装</span>
+            <span class="text-muted">42 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/85 backdrop-blur text-white rounded text-[9px] font-bold">主演</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">春熙往事</div>
+              <div class="text-[10px] opacity-80">男主 · 顾衡</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2025 · 现代</span>
+            <span class="text-muted">30 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1485095329183-d0797cdc5676?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-brand text-white rounded text-[9px] font-bold">拍摄中</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">浮光</div>
+              <div class="text-[10px] opacity-80">男主 · 沈岸</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2026 · 古装</span>
+            <span class="text-muted">24 集 · 进行中</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1518929458119-e5bf444c30f4?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/85 backdrop-blur text-white rounded text-[9px] font-bold">主演</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">雾起江南</div>
+              <div class="text-[10px] opacity-80">男主 · 江珩</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2025 · 古装</span>
+            <span class="text-muted">36 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1503095396549-807759245b35?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/85 backdrop-blur text-white rounded text-[9px] font-bold">主演</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">甜杏枝头</div>
+              <div class="text-[10px] opacity-80">男主 · 沈屿</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2024 · 现代</span>
+            <span class="text-muted">28 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/85 backdrop-blur text-white rounded text-[9px] font-bold">主演</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">九重宫阙</div>
+              <div class="text-[10px] opacity-80">男主 · 萧策</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2024 · 古装</span>
+            <span class="text-muted">40 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1574267432553-4b4628081c31?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/60 backdrop-blur text-white rounded text-[9px] font-bold">配角</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">晚风不识愁</div>
+              <div class="text-[10px] opacity-80">男二 · 沈听澜</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2023 · 古装</span>
+            <span class="text-muted">22 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/60 backdrop-blur text-white rounded text-[9px] font-bold">配角</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">藏在云里的夏天</div>
+              <div class="text-[10px] opacity-80">男二 · 许之言</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2023 · 现代</span>
+            <span class="text-muted">24 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/85 backdrop-blur text-white rounded text-[9px] font-bold">主演</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">将军的甜饼</div>
+              <div class="text-[10px] opacity-80">男主 · 顾长渊</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2022 · 古装</span>
+            <span class="text-muted">30 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/60 backdrop-blur text-white rounded text-[9px] font-bold">配角</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">两个人的小森林</div>
+              <div class="text-[10px] opacity-80">男二 · 林深</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2022 · 现代</span>
+            <span class="text-muted">26 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/85 backdrop-blur text-white rounded text-[9px] font-bold">主演</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">相思引</div>
+              <div class="text-[10px] opacity-80">男主 · 顾朝歌</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2021 · 古装</span>
+            <span class="text-muted">34 集 · 完结</span>
+          </div>
+        </div>
+
+        <div class="actor-work group cursor-pointer">
+          <div class="aspect-[2/3] rounded-xl overflow-hidden bg-bg2 relative shadow-card hairline">
+            <img src="https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=400&h=600&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <div class="absolute top-2 left-2 px-2 h-5 inline-flex items-center bg-ink/60 backdrop-blur text-white rounded text-[9px] font-bold">配角</div>
+            <div class="absolute bottom-0 left-0 right-0 p-2.5 bg-gradient-to-t from-ink/90 to-transparent text-white">
+              <div class="text-[11px] font-bold">那年夏天风很甜</div>
+              <div class="text-[10px] opacity-80">男二 · 江岑</div>
+            </div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px]">
+            <span class="text-muted">2021 · 现代</span>
+            <span class="text-muted">20 集 · 完结</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 演员档期（脱敏时间表） -->
+    <section data-panel="schedule" class="tab-panel hidden px-8 py-8 grid grid-cols-12 gap-6 fade-up" style="animation-delay:.15s">
+      <div class="col-span-12 lg:col-span-8 space-y-6">
+        <!-- calendar header -->
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-3">
+              <button class="w-8 h-8 rounded-lg hover:bg-bg2 flex items-center justify-center text-muted"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+              <h3 class="text-[18px] font-bold tracking-tight">2026 年 8 月</h3>
+              <button class="w-8 h-8 rounded-lg hover:bg-bg2 flex items-center justify-center text-muted"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+              <button class="ml-2 h-8 px-3 bg-bg2 text-muted rounded-lg text-[12px] font-medium hover:bg-line/40">今天</button>
+            </div>
+            <div class="flex items-center gap-3 text-[12px] text-muted">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>可约</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>已排期</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-bg2 border border-line"></span>已过</span>
+            </div>
+          </div>
+
+          <!-- weekday header -->
+          <div class="grid grid-cols-7 gap-1 text-[11px] font-semibold text-muted uppercase tracking-wider mb-2">
+            <div class="text-center py-1">一</div><div class="text-center py-1">二</div><div class="text-center py-1">三</div><div class="text-center py-1">四</div><div class="text-center py-1">五</div><div class="text-center py-1">六</div><div class="text-center py-1">日</div>
+          </div>
+
+          <!-- weeks -->
+          <!-- 隐私提示：本视图不显示具体剧组信息，仅显示占用 / 可约状态 -->
+          <div class="grid grid-cols-7 gap-1.5 text-[12px]">
+            <!-- week 1: 8/1 (周五) - 8/3 -->
+            <div class="aspect-square rounded-lg bg-bg2 border border-line flex items-center justify-center text-faint">28</div>
+            <div class="aspect-square rounded-lg bg-bg2 border border-line flex items-center justify-center text-faint">29</div>
+            <div class="aspect-square rounded-lg bg-bg2 border border-line flex items-center justify-center text-faint">30</div>
+            <div class="aspect-square rounded-lg bg-bg2 border border-line flex items-center justify-center text-faint">31</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">1</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">2</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">3</div>
+
+            <!-- week 2 -->
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">4</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">5</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">6</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">7</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">8</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">9</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">10</div>
+
+            <!-- week 3 -->
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">11</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border-2 border-rose-500 flex items-center justify-center text-rose-700 font-bold ring-2 ring-rose-200">12</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">13</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">14</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">15</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">16</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">17</div>
+
+            <!-- week 4 -->
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">18</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">19</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">20</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">21</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">22</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">23</div>
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">24</div>
+
+            <!-- week 5 -->
+            <div class="aspect-square rounded-lg bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700 font-bold">25</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">26</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">27</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">28</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">29</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">30</div>
+            <div class="aspect-square rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-700 font-bold">31</div>
+          </div>
+
+          <div class="mt-5 p-3 rounded-xl bg-amber-50 border border-amber-100 flex items-start gap-2.5">
+            <i class="fa-solid fa-shield-halved text-amber-600 mt-0.5"></i>
+            <div class="text-[12px] text-amber-900">
+              <strong>隐私脱敏</strong>：本视图仅显示<strong>占用 / 可约</strong>状态，不展示具体剧组或项目信息。具体排期仅当导演统筹为该项目关联此演员后可见。
+            </div>
+          </div>
+        </div>
+
+        <!-- summary stats -->
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl shadow-card hairline p-5">
+            <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">8 月可约天数</div>
+            <div class="mt-2 text-2xl font-bold tracking-tight">20 <span class="text-sm font-medium text-muted">/ 31</span></div>
+            <div class="mt-1.5 w-full h-1.5 bg-bg2 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:64.5%"></div></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-card hairline p-5">
+            <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">已排期天数</div>
+            <div class="mt-2 text-2xl font-bold tracking-tight">11 <span class="text-sm font-medium text-muted">天</span></div>
+            <div class="mt-1.5 text-[11px] text-muted">2 个项目占用中</div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-card hairline p-5">
+            <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">最早可约</div>
+            <div class="mt-2 text-2xl font-bold tracking-tight">8.26</div>
+            <div class="mt-1.5 text-[11px] text-emerald-600 font-medium"><i class="fa-solid fa-circle text-[5px]"></i> 距今 22 天</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: occupied timeline (desensitized) -->
+      <div class="col-span-12 lg:col-span-4 space-y-6">
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[14px] font-semibold">当前占用</h3>
+            <span class="text-[11px] text-rose-600 font-bold"><span class="w-1.5 h-1.5 bg-rose-500 rounded-full inline-block mr-1"></span>占用中</span>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-rose-600 uppercase tracking-wider">项目 A</span>
+                <span class="px-2 h-5 inline-flex items-center bg-rose-200 text-rose-700 text-[10px] font-bold rounded">已锁定</span>
+              </div>
+              <div class="text-[14px] font-bold tracking-tight">8 月 12 日 - 9 月 5 日</div>
+              <div class="mt-1 text-[11px] text-rose-900/60">共 25 天 · 男主 · 横店</div>
+              <div class="mt-3 h-1.5 bg-rose-200 rounded-full overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full" style="width:8%"></div>
+              </div>
+              <div class="mt-1.5 text-[10px] text-rose-700 font-medium">进行中 · 第 2 / 25 天</div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-100">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">项目 B</span>
+                <span class="px-2 h-5 inline-flex items-center bg-amber-200 text-amber-700 text-[10px] font-bold rounded">待确认</span>
+              </div>
+              <div class="text-[14px] font-bold tracking-tight">10 月 8 日 - 11 月 2 日</div>
+              <div class="mt-1 text-[11px] text-amber-900/60">共 26 天 · 男主 · 待最终确认</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <h3 class="text-[14px] font-semibold mb-4">下月预览</h3>
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 flex flex-col items-center justify-center leading-none"><span class="text-[14px] font-bold">9</span><span class="text-[9px] font-medium">月</span></div>
+              <div class="flex-1 min-w-0">
+                <div class="h-2 rounded-full bg-bg2 overflow-hidden"><div class="h-full bg-rose-500" style="width:17%"></div></div>
+                <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                  <span class="text-muted">9/1 - 9/5 占用</span>
+                  <span class="font-bold text-ink">剩 25 天</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-bg2 text-muted flex flex-col items-center justify-center leading-none"><span class="text-[14px] font-bold">10</span><span class="text-[9px] font-medium">月</span></div>
+              <div class="flex-1 min-w-0">
+                <div class="h-2 rounded-full bg-bg2 overflow-hidden"><div class="h-full bg-amber-500" style="width:80%"></div></div>
+                <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                  <span class="text-muted">10/8 - 11/2 待确认</span>
+                  <span class="font-bold text-ink">24 天</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-bg2 text-muted flex flex-col items-center justify-center leading-none"><span class="text-[14px] font-bold">11</span><span class="text-[9px] font-medium">月</span></div>
+              <div class="flex-1 min-w-0">
+                <div class="h-2 rounded-full bg-bg2 overflow-hidden"><div class="h-full bg-amber-500" style="width:10%"></div></div>
+                <div class="mt-1.5 flex items-center justify-between text-[11px]">
+                  <span class="text-muted">11/1 - 11/2 待确认</span>
+                  <span class="font-bold text-ink">剩 28 天</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 关联项目 -->
+    <section data-panel="projects" class="tab-panel hidden px-8 py-8 grid grid-cols-12 gap-6 fade-up" style="animation-delay:.15s">
+      <div class="col-span-12 lg:col-span-8 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <h2 class="text-[16px] font-bold tracking-tight">张颜 当前关联项目</h2>
+            <span class="text-[12px] text-muted">2 个进行中 · 5 个历史</span>
+          </div>
+          <button class="h-9 px-3 bg-ink text-white rounded-lg text-[12px] font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-link text-[10px]"></i>关联新项目
+          </button>
+        </div>
+
+        <!-- active project 1 -->
+        <div class="bg-white rounded-2xl shadow-card hairline overflow-hidden">
+          <div class="grid grid-cols-12 gap-0">
+            <div class="col-span-12 md:col-span-4 relative aspect-[16/10] md:aspect-auto bg-bg2">
+              <img src="https://images.unsplash.com/photo-1485095329183-d0797cdc5676?w=600&h=400&fit=crop" class="absolute inset-0 w-full h-full object-cover"/>
+              <div class="absolute top-3 left-3 px-2 h-6 inline-flex items-center bg-brand text-white rounded-md text-[10px] font-bold uppercase tracking-wider">拍摄中</div>
+            </div>
+            <div class="col-span-12 md:col-span-8 p-6">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-[18px] font-bold tracking-tight">浮光</h3>
+                  <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-2 h-5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主 · 沈岸</span>
+                    <span class="text-[11px] text-muted">古装 / 都市 · 24 集</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">本剧单价</div>
+                  <div class="mt-1 text-[20px] font-bold tracking-tight">¥4,200<span class="text-[11px] text-muted font-normal ml-1">/天</span></div>
+                </div>
+              </div>
+              <div class="mt-5 grid grid-cols-3 gap-4 text-[12px]">
+                <div>
+                  <div class="text-[11px] text-muted">剧组</div>
+                  <div class="mt-1 font-semibold">光影传媒·A 组</div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-muted">导演</div>
+                  <div class="mt-1 font-semibold">赵青</div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-muted">拍摄地</div>
+                  <div class="mt-1 font-semibold">横店影视城</div>
+                </div>
+              </div>
+              <div class="mt-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] text-rose-600 font-bold"><span class="w-1.5 h-1.5 bg-rose-500 rounded-full"></span>拍摄中</span>
+                  <span class="text-[11px] text-muted">8 月 12 日 - 9 月 5 日 · 共 25 天</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button class="h-8 px-3 bg-bg2 text-muted rounded-lg text-[12px] font-medium hover:bg-line/40">查看剧组</button>
+                  <button class="h-8 px-3 bg-ink text-white rounded-lg text-[12px] font-medium">解除关联</button>
+                </div>
+              </div>
+              <!-- progress -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-[11px] text-muted mb-1.5">
+                  <span>拍摄进度</span>
+                  <span class="font-bold text-ink">2 / 25 天 · 8%</span>
+                </div>
+                <div class="h-1.5 bg-bg2 rounded-full overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:8%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- active project 2 -->
+        <div class="bg-white rounded-2xl shadow-card hairline overflow-hidden">
+          <div class="grid grid-cols-12 gap-0">
+            <div class="col-span-12 md:col-span-4 relative aspect-[16/10] md:aspect-auto bg-bg2">
+              <img src="https://images.unsplash.com/photo-1518929458119-e5bf444c30f4?w=600&h=400&fit=crop" class="absolute inset-0 w-full h-full object-cover"/>
+              <div class="absolute top-3 left-3 px-2 h-6 inline-flex items-center bg-amber-500 text-white rounded-md text-[10px] font-bold uppercase tracking-wider">待确认</div>
+            </div>
+            <div class="col-span-12 md:col-span-8 p-6">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-[18px] font-bold tracking-tight">雾起江南 第二季</h3>
+                  <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-2 h-5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-indigo-500"></span>男主 · 江珩</span>
+                    <span class="text-[11px] text-muted">古装 · 26 集</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] text-muted uppercase tracking-wider font-semibold">本剧单价</div>
+                  <div class="mt-1 text-[20px] font-bold tracking-tight">¥4,500<span class="text-[11px] text-muted font-normal ml-1">/天</span></div>
+                </div>
+              </div>
+              <div class="mt-5 grid grid-cols-3 gap-4 text-[12px]">
+                <div><div class="text-[11px] text-muted">剧组</div><div class="mt-1 font-semibold">江南影业</div></div>
+                <div><div class="text-[11px] text-muted">导演</div><div class="mt-1 font-semibold">林白</div></div>
+                <div><div class="text-[11px] text-muted">拍摄地</div><div class="mt-1 font-semibold">无锡·三国城</div></div>
+              </div>
+              <div class="mt-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] text-amber-600 font-bold"><span class="w-1.5 h-1.5 bg-amber-500 rounded-full"></span>待最终确认</span>
+                  <span class="text-[11px] text-muted">10 月 8 日 - 11 月 2 日 · 共 26 天</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button class="h-8 px-3 bg-bg2 text-muted rounded-lg text-[12px] font-medium hover:bg-line/40">查看剧组</button>
+                  <button class="h-8 px-3 bg-ink text-white rounded-lg text-[12px] font-medium">关联详情</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: history -->
+      <div class="col-span-12 lg:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl shadow-card hairline p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[14px] font-semibold">历史项目</h3>
+            <span class="text-[11px] text-muted">5 部</span>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-bg2 hover:bg-line/40 cursor-pointer transition">
+              <div class="w-10 h-10 rounded-lg bg-cover bg-center shrink-0" style="background-image:url('https://images.unsplash.com/photo-1485846234645-a62644f84728?w=100&h=100&fit=crop')"></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold truncate">长安风月录</div>
+                <div class="text-[11px] text-muted">男主 · 2026 · 古装</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[12px] font-bold">¥4,200</div>
+                <div class="text-[10px] text-muted">/天</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-bg2 hover:bg-line/40 cursor-pointer transition">
+              <div class="w-10 h-10 rounded-lg bg-cover bg-center shrink-0" style="background-image:url('https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=100&h=100&fit=crop')"></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold truncate">春熙往事</div>
+                <div class="text-[11px] text-muted">男主 · 2025 · 现代</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[12px] font-bold">¥3,800</div>
+                <div class="text-[10px] text-muted">/天</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-bg2 hover:bg-line/40 cursor-pointer transition">
+              <div class="w-10 h-10 rounded-lg bg-cover bg-center shrink-0" style="background-image:url('https://images.unsplash.com/photo-1503095396549-807759245b35?w=100&h=100&fit=crop')"></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold truncate">甜杏枝头</div>
+                <div class="text-[11px] text-muted">男主 · 2024 · 现代</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[12px] font-bold">¥3,200</div>
+                <div class="text-[10px] text-muted">/天</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-bg2 hover:bg-line/40 cursor-pointer transition">
+              <div class="w-10 h-10 rounded-lg bg-cover bg-center shrink-0" style="background-image:url('https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=100&h=100&fit=crop')"></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold truncate">九重宫阙</div>
+                <div class="text-[11px] text-muted">男主 · 2024 · 古装</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[12px] font-bold">¥3,800</div>
+                <div class="text-[10px] text-muted">/天</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-bg2 hover:bg-line/40 cursor-pointer transition">
+              <div class="w-10 h-10 rounded-lg bg-cover bg-center shrink-0" style="background-image:url('https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=100&h=100&fit=crop')"></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[13px] font-semibold truncate">将军的甜饼</div>
+                <div class="text-[11px] text-muted">男主 · 2022 · 古装</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[12px] font-bold">¥2,800</div>
+                <div class="text-[10px] text-muted">/天</div>
+              </div>
+            </div>
+          </div>
+          <button class="mt-4 w-full h-9 bg-bg2 text-muted rounded-lg text-[12px] font-medium hover:bg-line/40">查看全部 5 部 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 操作记录 -->
+    <section data-panel="logs" class="tab-panel hidden px-8 py-8 fade-up" style="animation-delay:.15s">
+      <div class="bg-white rounded-2xl shadow-card hairline p-6 max-w-3xl">
+        <h3 class="text-[14px] font-semibold mb-4">完整操作记录</h3>
+        <div class="relative pl-6 border-l border-line space-y-5">
+          <div class="relative"><div class="timeline-dot"></div><div class="text-[13px] font-semibold">完成《长安风月录》第 32 场戏拍摄</div><div class="mt-0.5 text-[11px] text-muted">2026-07-03 18:42 · 操作人：张颜（演员自助） · 横店影视城</div></div>
+          <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">通过《浮光》剧组试镜</div><div class="mt-0.5 text-[11px] text-muted">2026-06-28 14:00 · 操作人：赵青（导演） · 角色：男主·沈岸</div></div>
+          <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">关联至《浮光》剧组</div><div class="mt-0.5 text-[11px] text-muted">2026-06-28 14:32 · 操作人：李梦琪（统筹） · 单价 ¥4,200/天</div></div>
+          <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">档案更新：身高 187 cm · 体重 67 kg</div><div class="mt-0.5 text-[11px] text-muted">2026-06-15 09:12 · 操作人：李梦琪（统筹）</div></div>
+          <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">关联至《长安风月录》剧组</div><div class="mt-0.5 text-[11px] text-muted">2026-05-20 11:30 · 操作人：李梦琪（统筹） · 角色：男主·陆晏辞</div></div>
+          <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">《长安风月录》杀青</div><div class="mt-0.5 text-[11px] text-muted">2026-05-18 16:00 · 剧组：光影传媒</div></div>
+          <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">评级提升：4.7 → 4.9</div><div class="mt-0.5 text-[11px] text-muted">2026-04-02 10:00 · 系统自动 · 基于近 6 个月合作反馈</div></div>
+          <div class="relative"><div class="timeline-dot" style="background:#A1A1AA; box-shadow:0 0 0 3px white, 0 0 0 4px #E4E4E7;"></div><div class="text-[13px] font-semibold">入库</div><div class="mt-0.5 text-[11px] text-muted">2025-08-12 09:30 · 操作人：剧管家·签约审核组</div></div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      // tab switching
+      const tabBtns = document.querySelectorAll('[data-tab]');
+      const tabPanels = document.querySelectorAll('[data-panel]');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => { b.classList.remove('active'); b.classList.add('text-muted'); });
+          btn.classList.add('active'); btn.classList.remove('text-muted');
+          tabPanels.forEach(p => { p.classList.toggle('hidden', p.dataset.panel !== target); });
+          window.scrollTo({ top: document.querySelector('[data-panel]:not(.hidden)').offsetTop - 80, behavior: 'smooth' });
+        });
+      });
+      // init active styles
+      document.querySelector('[data-tab="basic"]').classList.add('text-ink');
+      document.querySelector('[data-tab="basic"]').classList.remove('text-muted');
+      tabBtns.forEach(b => { if (!b.classList.contains('active')) { b.classList.add('text-muted'); b.classList.remove('text-ink'); } });
+    </script>
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>演员库 · 短剧剧组管理后台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: '#F59E0B',
+              ink:   '#18181B',
+              muted: '#71717A',
+              faint: '#A1A1AA',
+              line:  '#E4E4E7',
+              bg:    '#FAFAF9',
+              bg2:   '#F4F4F5',
+            },
+            fontFamily: {
+              sans: ['Inter', 'Noto Sans SC', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            },
+            boxShadow: {
+              'soft':  '0 1px 2px rgba(24,24,27,0.04), 0 4px 12px rgba(24,24,27,0.04)',
+              'pop':   '0 4px 8px rgba(24,24,27,0.06), 0 20px 40px rgba(24,24,27,0.10)',
+              'card':  '0 1px 2px rgba(24,24,27,0.04), 0 8px 24px rgba(24,24,27,0.06)',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      html, body { font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: #FAFAF9; color: #18181B; }
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #E4E4E7; border-radius: 999px; border: 2px solid #FAFAF9; }
+      ::-webkit-scrollbar-thumb:hover { background: #A1A1AA; }
+
+      /* actor card */
+      .actor-card {
+        position: relative;
+        background: #fff;
+        transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s cubic-bezier(.2,.8,.2,1);
+      }
+      .actor-card .layer {
+        display: flex;
+        flex-direction: column;
+        transition: opacity .4s cubic-bezier(.2,.8,.2,1);
+      }
+      .actor-card .default-layer { opacity: 1; position: relative; }
+      .actor-card .hover-layer   { opacity: 0; pointer-events: none; padding: 0; position: absolute; inset: 0; overflow: hidden; }
+
+      .actor-card:hover { transform: translateY(-4px); box-shadow: 0 4px 8px rgba(24,24,27,0.06), 0 24px 48px rgba(24,24,27,0.12); }
+      .actor-card:hover .default-layer { opacity: 0; pointer-events: none; }
+      .actor-card:hover .hover-layer   { opacity: 1; pointer-events: auto; }
+
+      /* fade-in stagger */
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+      .fade-up { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+
+      /* drawer */
+      .drawer-mask { transition: opacity .3s ease; }
+      .drawer-panel { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+
+      /* fade in images */
+      img { background: #F4F4F5; }
+
+      /* soft inner border */
+      .hairline { box-shadow: inset 0 0 0 1px rgba(228,228,231,1); }
+
+      /* nav active dot */
+      .nav-pill { position: relative; }
+      .nav-pill::before { content: ''; position: absolute; left: -16px; top: 50%; transform: translateY(-50%); width: 4px; height: 16px; background: #F59E0B; border-radius: 999px; opacity: 0; transition: opacity .2s; }
+      .nav-active::before { opacity: 1; }
+
+      /* gradient placeholder */
+      .placeholder { background: linear-gradient(135deg, #FDE68A 0%, #FCA5A5 100%); }
+
+      /* view toggle */
+      .view-btn { transition: all .2s; }
+      .view-btn.active { background: #18181B; color: white; }
+
+      /* list view */
+      .list-row { transition: background .15s; }
+      .list-row:hover { background: #FAFAF9; }
+    </style>
+</head>
+<body class="antialiased min-h-screen">
+
+<!-- ============ TOPBAR ============ -->
+<header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-line">
+  <div class="flex items-center h-16 px-6">
+    <!-- Logo + breadcrumb -->
+    <div class="flex items-center gap-6 w-[340px] shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-ink flex items-center justify-center">
+          <i class="fa-solid fa-clapperboard text-white text-sm"></i>
+        </div>
+        <span class="font-bold text-[15px] tracking-tight">剧瞳 <span class="text-muted font-medium">Studio</span></span>
+      </div>
+      <div class="text-[13px] text-muted flex items-center gap-1.5">
+        <i class="fa-solid fa-house text-[11px] text-faint"></i>
+        <span>资源管理</span>
+        <i class="fa-solid fa-chevron-right text-[9px] text-faint"></i>
+        <span class="text-ink font-medium">演员库</span>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="flex-1 flex justify-center">
+      <div class="relative w-[480px] max-w-full">
+        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-faint text-sm"></i>
+        <input type="text" placeholder="搜索演员姓名、手机号、角色名…" class="w-full h-10 pl-11 pr-4 bg-bg2 border border-transparent rounded-xl text-[13px] placeholder:text-faint focus:bg-white focus:border-line focus:outline-none focus:ring-2 focus:ring-brand/15 transition"/>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2 w-[460px] justify-end">
+      <!-- Filter trigger -->
+      <button onclick="toggleFilter()" class="relative h-10 px-3.5 bg-bg2 hover:bg-line/60 rounded-xl text-[13px] font-medium flex items-center gap-2 transition">
+        <i class="fa-solid fa-sliders text-[12px]"></i>
+        <span>筛选</span>
+        <span id="filterBadge" class="hidden min-w-[18px] h-[18px] px-1 bg-brand text-white text-[10px] font-bold rounded-full flex items-center justify-center">3</span>
+      </button>
+
+      <!-- View switcher -->
+      <div class="flex p-1 bg-bg2 rounded-xl">
+        <button id="viewGrid" class="view-btn active w-8 h-8 rounded-lg flex items-center justify-center" title="卡片视图">
+          <i class="fa-solid fa-grid-2 text-[12px]"></i>
+        </button>
+        <button id="viewList" class="view-btn w-8 h-8 rounded-lg flex items-center justify-center text-muted" title="列表视图">
+          <i class="fa-solid fa-list text-[12px]"></i>
+        </button>
+      </div>
+
+      <!-- Notif -->
+      <button class="w-10 h-10 rounded-xl hover:bg-bg2 flex items-center justify-center relative transition">
+        <i class="fa-regular fa-bell text-[14px]"></i>
+        <span class="absolute top-2.5 right-2.5 w-1.5 h-1.5 bg-brand rounded-full"></span>
+      </button>
+
+      <!-- Avatar -->
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-200 to-rose-300 flex items-center justify-center font-bold text-ink text-[13px] ml-1 cursor-pointer">
+        HY
+      </div>
+
+      <!-- CTA -->
+      <button class="ml-2 h-10 px-4 bg-ink hover:bg-zinc-800 text-white rounded-xl text-[13px] font-semibold flex items-center gap-2 transition active:scale-95">
+        <i class="fa-solid fa-plus text-[11px]"></i>
+        新增演员
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="flex">
+  <!-- ============ SIDE NAV ============ -->
+  <aside class="w-16 hover:w-56 transition-all duration-300 bg-white border-r border-line sticky top-16 h-[calc(100vh-64px)] overflow-hidden group/side flex-shrink-0">
+    <nav class="py-4 px-3 flex flex-col gap-1">
+      <a href="#" class="nav-pill flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition">
+        <i class="fa-solid fa-house text-[14px] w-5 text-center"></i>
+        <span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">工作台</span>
+      </a>
+      <a href="#" class="nav-pill nav-active flex items-center gap-3 h-10 px-3 rounded-xl bg-bg2 text-ink transition">
+        <i class="fa-solid fa-users text-[14px] w-5 text-center text-brand"></i>
+        <span class="text-[13px] font-semibold whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">演员库</span>
+      </a>
+      <a href="#" class="nav-pill flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition">
+        <i class="fa-solid fa-clapperboard text-[14px] w-5 text-center"></i>
+        <span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">剧组管理</span>
+      </a>
+      <a href="#" class="nav-pill flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition">
+        <i class="fa-solid fa-calendar-check text-[14px] w-5 text-center"></i>
+        <span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">试镜日程</span>
+      </a>
+      <a href="#" class="nav-pill flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition">
+        <i class="fa-solid fa-chart-line text-[14px] w-5 text-center"></i>
+        <span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">数据看板</span>
+      </a>
+      <a href="#" class="nav-pill flex items-center gap-3 h-10 px-3 rounded-xl text-muted hover:bg-bg2 hover:text-ink transition">
+        <i class="fa-solid fa-gear text-[14px] w-5 text-center"></i>
+        <span class="text-[13px] font-medium whitespace-nowrap opacity-0 group-hover/side:opacity-100 transition">设置</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="flex-1 min-w-0">
+
+    <!-- Hero / Stats strip -->
+    <section class="px-8 pt-8 pb-6 fade-up">
+      <div class="flex items-end justify-between gap-6 flex-wrap">
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight">演员库</h1>
+          <p class="mt-2 text-[14px] text-muted">管理演员档案、关联剧组角色、登记演出单价与档期。</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="pages/compare.html" class="h-10 px-4 bg-white border border-line rounded-xl text-[13px] font-medium flex items-center gap-2 hover:bg-bg2 transition">
+            <i class="fa-solid fa-arrow-right-arrow-left text-[12px]"></i>
+            已选 2 人 · 对比
+          </a>
+          <button class="h-10 px-4 bg-white border border-line rounded-xl text-[13px] font-medium flex items-center gap-2 hover:bg-bg2 transition">
+            <i class="fa-solid fa-file-export text-[12px]"></i>
+            导出
+          </button>
+        </div>
+      </div>
+
+      <!-- stats -->
+      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+          <div class="flex items-center gap-2 text-[12px] text-muted"><i class="fa-solid fa-users text-[11px]"></i>演员总数</div>
+          <div class="mt-2 text-2xl font-bold tracking-tight">1,640</div>
+          <div class="mt-1 text-[11px] text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up text-[9px]"></i> 本月新增 86</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+          <div class="flex items-center gap-2 text-[12px] text-muted"><i class="fa-solid fa-star text-[11px]"></i>男主 / 女主</div>
+          <div class="mt-2 text-2xl font-bold tracking-tight">412 <span class="text-muted text-sm font-medium">/ 386</span></div>
+          <div class="mt-1 text-[11px] text-muted">主演储备</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+          <div class="flex items-center gap-2 text-[12px] text-muted"><i class="fa-solid fa-user-plus text-[11px]"></i>本月试镜预约</div>
+          <div class="mt-2 text-2xl font-bold tracking-tight">128</div>
+          <div class="mt-1 text-[11px] text-emerald-600 font-medium"><i class="fa-solid fa-arrow-up text-[9px]"></i> 较上月 +23%</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-soft hairline">
+          <div class="flex items-center gap-2 text-[12px] text-muted"><i class="fa-solid fa-coins text-[11px]"></i>平均日单价</div>
+          <div class="mt-2 text-2xl font-bold tracking-tight">¥2,860</div>
+          <div class="mt-1 text-[11px] text-muted">男主 ¥3.5k · 女主 ¥3.2k</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active filter chips -->
+    <section class="px-8 pb-3 fade-up" style="animation-delay:.05s">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[12px] text-muted">已选条件：</span>
+        <span class="inline-flex items-center gap-1.5 h-7 pl-2.5 pr-1.5 bg-ink/5 text-ink rounded-lg text-[12px] font-medium">
+          演员类型：男主
+          <button class="w-5 h-5 rounded-md hover:bg-ink/10 flex items-center justify-center"><i class="fa-solid fa-xmark text-[9px]"></i></button>
+        </span>
+        <span class="inline-flex items-center gap-1.5 h-7 pl-2.5 pr-1.5 bg-ink/5 text-ink rounded-lg text-[12px] font-medium">
+          年龄 22-30
+          <button class="w-5 h-5 rounded-md hover:bg-ink/10 flex items-center justify-center"><i class="fa-solid fa-xmark text-[9px]"></i></button>
+        </span>
+        <span class="inline-flex items-center gap-1.5 h-7 pl-2.5 pr-1.5 bg-ink/5 text-ink rounded-lg text-[12px] font-medium">
+          档期：8月可约
+          <button class="w-5 h-5 rounded-md hover:bg-ink/10 flex items-center justify-center"><i class="fa-solid fa-xmark text-[9px]"></i></button>
+        </span>
+        <button class="text-[12px] text-muted hover:text-ink underline-offset-4 hover:underline ml-1">清空全部</button>
+      </div>
+    </section>
+
+    <!-- ============ CARD GRID ============ -->
+    <section id="gridView" class="px-8 pb-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 fade-up" style="animation-delay:.1s">
+      <!-- card template iterates via JS -->
+    </section>
+
+    <!-- ============ LIST VIEW (hidden) ============ -->
+    <section id="listView" class="hidden px-8 pb-12 fade-up">
+      <div class="bg-white rounded-2xl shadow-soft hairline overflow-hidden">
+        <table class="w-full text-[13px]">
+          <thead class="bg-bg2 text-muted text-[11px] uppercase tracking-wider">
+            <tr>
+              <th class="text-left px-5 py-3 font-medium">演员</th>
+              <th class="text-left px-5 py-3 font-medium">类型</th>
+              <th class="text-left px-5 py-3 font-medium">年龄</th>
+              <th class="text-left px-5 py-3 font-medium">身高</th>
+              <th class="text-left px-5 py-3 font-medium">单价/天</th>
+              <th class="text-left px-5 py-3 font-medium">好评率</th>
+              <th class="text-left px-5 py-3 font-medium">档期</th>
+              <th class="text-right px-5 py-3 font-medium">操作</th>
+            </tr>
+          </thead>
+          <tbody id="listTbody" class="divide-y divide-line"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- pagination -->
+    <section class="px-8 pb-16 flex items-center justify-between fade-up" style="animation-delay:.15s">
+      <div class="text-[12px] text-muted">共 <span class="text-ink font-semibold">1,640</span> 条</div>
+      <div class="flex items-center gap-2">
+        <button class="w-9 h-9 rounded-lg bg-white border border-line text-muted hover:text-ink hover:bg-bg2 transition flex items-center justify-center"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+        <button class="w-9 h-9 rounded-lg bg-ink text-white font-semibold text-[13px]">1</button>
+        <button class="w-9 h-9 rounded-lg hover:bg-bg2 text-muted hover:text-ink text-[13px]">2</button>
+        <button class="w-9 h-9 rounded-lg hover:bg-bg2 text-muted hover:text-ink text-[13px]">3</button>
+        <span class="px-1 text-muted">…</span>
+        <button class="w-9 h-9 rounded-lg hover:bg-bg2 text-muted hover:text-ink text-[13px]">82</button>
+        <button class="w-9 h-9 rounded-lg bg-white border border-line text-muted hover:text-ink hover:bg-bg2 transition flex items-center justify-center"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+      </div>
+      <div class="flex items-center gap-2 text-[12px] text-muted">
+        每页
+        <select class="h-8 px-2 bg-white border border-line rounded-lg text-ink focus:outline-none">
+          <option>20</option><option>40</option><option>60</option>
+        </select>
+        条
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ FILTER DRAWER ============ -->
+<div id="filterMask" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-ink/30 backdrop-blur-sm drawer-mask" onclick="toggleFilter()"></div>
+  <aside id="filterPanel" class="absolute top-0 left-0 h-full w-[320px] bg-white shadow-pop drawer-panel -translate-x-full flex flex-col">
+    <header class="h-16 px-6 flex items-center justify-between border-b border-line">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-sliders text-[12px]"></i>
+        <h3 class="font-semibold text-[14px]">筛选条件</h3>
+      </div>
+      <button onclick="toggleFilter()" class="w-8 h-8 rounded-lg hover:bg-bg2 flex items-center justify-center text-muted"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+      <!-- Type -->
+      <div>
+        <div class="text-[12px] font-semibold text-muted mb-3 uppercase tracking-wider">演员类型</div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 px-3 h-9 rounded-lg bg-bg2 cursor-pointer hover:bg-line/40 has-[:checked]:bg-ink has-[:checked]:text-white transition">
+            <input type="checkbox" checked class="hidden"/>
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+            <span class="text-[13px] font-medium">男主</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 h-9 rounded-lg bg-bg2 cursor-pointer hover:bg-line/40 transition">
+            <input type="checkbox" class="hidden"/>
+            <span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>
+            <span class="text-[13px] font-medium">女主</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 h-9 rounded-lg bg-bg2 cursor-pointer hover:bg-line/40 transition">
+            <input type="checkbox" class="hidden"/>
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+            <span class="text-[13px] font-medium">特约</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 h-9 rounded-lg bg-bg2 cursor-pointer hover:bg-line/40 transition">
+            <input type="checkbox" class="hidden"/>
+            <span class="w-1.5 h-1.5 rounded-full bg-zinc-400"></span>
+            <span class="text-[13px] font-medium">外部</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Gender -->
+      <div>
+        <div class="text-[12px] font-semibold text-muted mb-3 uppercase tracking-wider">性别</div>
+        <div class="flex gap-2">
+          <button class="flex-1 h-9 rounded-lg bg-ink text-white text-[13px] font-medium">不限</button>
+          <button class="flex-1 h-9 rounded-lg bg-bg2 text-muted hover:bg-line/40 text-[13px] font-medium">男</button>
+          <button class="flex-1 h-9 rounded-lg bg-bg2 text-muted hover:bg-line/40 text-[13px] font-medium">女</button>
+        </div>
+      </div>
+
+      <!-- Age range -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-[12px] font-semibold text-muted uppercase tracking-wider">年龄区间</div>
+          <div class="text-[12px] font-medium text-ink">22 — 30</div>
+        </div>
+        <div class="relative h-1.5 bg-bg2 rounded-full">
+          <div class="absolute h-full bg-brand rounded-full" style="left:25%;right:35%"></div>
+          <div class="absolute w-4 h-4 bg-white border-2 border-brand rounded-full -top-1.5" style="left:25%"></div>
+          <div class="absolute w-4 h-4 bg-white border-2 border-brand rounded-full -top-1.5" style="right:35%"></div>
+        </div>
+      </div>
+
+      <!-- Price range -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <div class="text-[12px] font-semibold text-muted uppercase tracking-wider">日单价</div>
+          <div class="text-[12px] font-medium text-ink">¥2,000 — ¥6,000</div>
+        </div>
+        <div class="relative h-1.5 bg-bg2 rounded-full">
+          <div class="absolute h-full bg-brand rounded-full" style="left:30%;right:40%"></div>
+          <div class="absolute w-4 h-4 bg-white border-2 border-brand rounded-full -top-1.5" style="left:30%"></div>
+          <div class="absolute w-4 h-4 bg-white border-2 border-brand rounded-full -top-1.5" style="right:40%"></div>
+        </div>
+      </div>
+
+      <!-- Schedule -->
+      <div>
+        <div class="text-[12px] font-semibold text-muted uppercase tracking-wider mb-3">档期</div>
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 px-3 h-9 rounded-lg bg-bg2 cursor-pointer hover:bg-line/40 transition">
+            <input type="checkbox" checked class="accent-brand w-3.5 h-3.5"/>
+            <span class="text-[13px]">8 月可约</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 h-9 rounded-lg bg-bg2 cursor-pointer hover:bg-line/40 transition">
+            <input type="checkbox" class="accent-brand w-3.5 h-3.5"/>
+            <span class="text-[13px]">9 月可约</span>
+          </label>
+          <label class="flex items-center gap-2 px-3 h-9 rounded-lg bg-bg2 cursor-pointer hover:bg-line/40 transition">
+            <input type="checkbox" class="accent-brand w-3.5 h-3.5"/>
+            <span class="text-[13px]">仅紧急档期</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div>
+        <div class="text-[12px] font-semibold text-muted uppercase tracking-wider mb-3">所在城市</div>
+        <div class="flex flex-wrap gap-2">
+          <button class="h-8 px-3 bg-ink text-white text-[12px] font-medium rounded-lg">北京</button>
+          <button class="h-8 px-3 bg-bg2 text-muted hover:bg-line/40 text-[12px] font-medium rounded-lg">横店</button>
+          <button class="h-8 px-3 bg-bg2 text-muted hover:bg-line/40 text-[12px] font-medium rounded-lg">上海</button>
+          <button class="h-8 px-3 bg-bg2 text-muted hover:bg-line/40 text-[12px] font-medium rounded-lg">深圳</button>
+          <button class="h-8 px-3 bg-bg2 text-muted hover:bg-line/40 text-[12px] font-medium rounded-lg">成都</button>
+        </div>
+      </div>
+
+      <!-- Job type -->
+      <div>
+        <div class="text-[12px] font-semibold text-muted uppercase tracking-wider mb-3">签约类型</div>
+        <div class="flex gap-2">
+          <button class="flex-1 h-9 rounded-lg bg-bg2 text-muted hover:bg-line/40 text-[13px] font-medium">不限</button>
+          <button class="flex-1 h-9 rounded-lg bg-bg2 text-muted hover:bg-line/40 text-[13px] font-medium">全职</button>
+          <button class="flex-1 h-9 rounded-lg bg-bg2 text-muted hover:bg-line/40 text-[13px] font-medium">兼职</button>
+        </div>
+      </div>
+    </div>
+    <footer class="h-20 px-6 border-t border-line flex items-center justify-between gap-3">
+      <button class="flex-1 h-10 rounded-xl bg-bg2 text-muted hover:bg-line/40 text-[13px] font-semibold">清空</button>
+      <button onclick="toggleFilter()" class="flex-[2] h-10 rounded-xl bg-ink text-white text-[13px] font-semibold hover:bg-zinc-800 transition">应用筛选 · 286</button>
+    </footer>
+  </aside>
+</div>
+
+<script>
+  // ============== DATA ==============
+  const actors = [
+    { name:'张颜',   img:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=800&fit=crop', type:'男主', gender:'男', age:27, height:187, weight:67, shoe:43, price:'¥4,200', rating:'4.9', ratePct:'98%', jobs:12, jobType:'全职', city:'北京', primary:true,  selected:true,  badge:'PRO' },
+    { name:'阿政',   img:'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=600&h=800&fit=crop', type:'男主', gender:'男', age:25, height:182, weight:68, shoe:42, price:'¥3,800', rating:'4.7', ratePct:'94%', jobs:18, jobType:'全职', city:'北京', selected:true },
+    { name:'邓彦',   img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=800&fit=crop', type:'男主', gender:'男', age:28, height:180, weight:72, shoe:42, price:'¥4,500', rating:'4.8', ratePct:'96%', jobs:24, jobType:'全职', city:'横店' },
+    { name:'大胖',   img:'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&h=800&fit=crop', type:'男主', gender:'男', age:32, height:178, weight:85, shoe:42, price:'¥3,200', rating:'4.6', ratePct:'92%', jobs:36, jobType:'兼职', city:'北京' },
+    { name:'牛壮',   img:'https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=600&h=800&fit=crop', type:'男主', gender:'男', age:26, height:184, weight:74, shoe:43, price:'¥3,600', rating:'4.5', ratePct:'90%', jobs:9,  jobType:'全职', city:'上海' },
+    { name:'花花姐', img:'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=600&h=800&fit=crop', type:'女主', gender:'女', age:24, height:168, weight:50, shoe:38, price:'¥3,500', rating:'4.9', ratePct:'98%', jobs:15, jobType:'全职', city:'北京', primary:true },
+    { name:'赵昆鹏', img:'https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=600&h=800&fit=crop', type:'男主', gender:'男', age:23, height:189, weight:80, shoe:44, price:'¥2,800', rating:'4.4', ratePct:'88%', jobs:6,  jobType:'兼职', city:'横店' },
+    { name:'项奕雯', img:'https://images.unsplash.com/photo-1521119989659-a83eee488004?w=600&h=800&fit=crop', type:'女主', gender:'女', age:24, height:165, weight:48, shoe:37, price:'¥4,000', rating:'4.8', ratePct:'96%', jobs:21, jobType:'全职', city:'北京' },
+    { name:'车辛云', img:'https://images.unsplash.com/photo-1488161628813-04466f872be2?w=600&h=800&fit=crop', type:'女主', gender:'女', age:26, height:170, weight:52, shoe:38, price:'¥4,000', rating:'4.7', ratePct:'94%', jobs:14, jobType:'全职', city:'上海' },
+    { name:'陈淋琳', img:'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&h=800&fit=crop', type:'女主', gender:'女', age:26, height:163, weight:47, shoe:37, price:'¥2,000', rating:'4.3', ratePct:'86%', jobs:8,  jobType:'外部', city:'横店' },
+    { name:'胡冰',   img:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&h=800&fit=crop', type:'女主', gender:'女', age:23, height:174, weight:54, shoe:38, price:'¥2,800', rating:'4.5', ratePct:'90%', jobs:11, jobType:'内部', city:'北京' },
+    { name:'韦家娴', img:'https://images.unsplash.com/photo-1502323777036-f29e3972d82f?w=600&h=800&fit=crop', type:'女主', gender:'女', age:21, height:163, weight:46, shoe:36, price:'¥1,800', rating:'4.2', ratePct:'84%', jobs:4,  jobType:'外部', city:'横店' },
+    { name:'林溪',   img:'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600&h=800&fit=crop', type:'男主', gender:'男', age:29, height:181, weight:70, shoe:43, price:'¥4,800', rating:'4.8', ratePct:'96%', jobs:19, jobType:'全职', city:'北京', badge:'PRO' },
+    { name:'苏晚',   img:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&h=800&fit=crop', type:'女主', gender:'女', age:25, height:166, weight:49, shoe:37, price:'¥3,600', rating:'4.7', ratePct:'94%', jobs:13, jobType:'全职', city:'上海' },
+    { name:'陆铭',   img:'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=600&h=800&fit=crop', type:'男主', gender:'男', age:31, height:176, weight:68, shoe:41, price:'¥3,400', rating:'4.6', ratePct:'92%', jobs:27, jobType:'全职', city:'横店' },
+    { name:'乔乐',   img:'https://images.unsplash.com/photo-1463453091185-61582044d556?w=600&h=800&fit=crop', type:'男主', gender:'男', age:24, height:183, weight:69, shoe:42, price:'¥3,000', rating:'4.5', ratePct:'90%', jobs:7,  jobType:'兼职', city:'北京' },
+    { name:'苏蕊',   img:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&h=800&fit=crop', type:'女主', gender:'女', age:22, height:167, weight:50, shoe:37, price:'¥2,600', rating:'4.4', ratePct:'88%', jobs:5,  jobType:'兼职', city:'成都' },
+    { name:'南风',   img:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=800&fit=crop', type:'男主', gender:'男', age:30, height:185, weight:78, shoe:43, price:'¥4,600', rating:'4.8', ratePct:'96%', jobs:22, jobType:'全职', city:'北京', badge:'PRO' },
+    { name:'季微',   img:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=800&fit=crop', type:'女主', gender:'女', age:28, height:169, weight:53, shoe:38, price:'¥4,400', rating:'4.9', ratePct:'98%', jobs:17, jobType:'全职', city:'北京', primary:true },
+    { name:'顾川',   img:'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=600&h=800&fit=crop', type:'男主', gender:'男', age:27, height:179, weight:71, shoe:42, price:'¥3,800', rating:'4.7', ratePct:'94%', jobs:14, jobType:'全职', city:'上海' },
+  ];
+
+  // 12 张共享的作品缩略图池
+  const portfolioPool = [
+    'photo-1485846234645-a62644f84728','photo-1542204165-65bf26472b9b',
+    'photo-1485095329183-d0797cdc5676','photo-1518929458119-e5bf444c30f4',
+    'photo-1503095396549-807759245b35','photo-1478720568477-152d9b164e26',
+    'photo-1574267432553-4b4628081c31','photo-1547036967-23d11aacaee0',
+    'photo-1611162616475-46b635cb6868','photo-1536440136628-849c177e76a1',
+    'photo-1489599849927-2ee91cede3ba','photo-1485178575877-1a13bf489dfe',
+  ];
+  function getPortfolio(i) {
+    const a = (i * 3) % 12;
+    return [a, (a+4)%12, (a+7)%12, (a+10)%12].map(k => `https://images.unsplash.com/${portfolioPool[k]}?w=240&h=180&fit=crop`);
+  }
+
+  const typeColors = {
+    '男主': { dot:'bg-indigo-500', bg:'bg-indigo-50', text:'text-indigo-700', border:'border-indigo-100' },
+    '女主': { dot:'bg-pink-500',   bg:'bg-pink-50',   text:'text-pink-700',   border:'border-pink-100' },
+    '特约': { dot:'bg-teal-500',   bg:'bg-teal-50',   text:'text-teal-700',   border:'border-teal-100' },
+    '外部': { dot:'bg-zinc-400',   bg:'bg-zinc-100',  text:'text-zinc-600',   border:'border-zinc-200' },
+  };
+
+  // ============== CARDS ==============
+  const grid = document.getElementById('gridView');
+  actors.forEach((a, i) => {
+    const t = typeColors[a.type];
+    grid.insertAdjacentHTML('beforeend', `
+      <a href="pages/actor-detail.html" class="actor-card group rounded-2xl shadow-card hairline overflow-hidden fade-up" style="animation-delay:${.05 + i*0.02}s">
+
+        <!-- ============ DEFAULT LAYER (大照片) ============ -->
+        <div class="layer default-layer">
+          <div class="relative aspect-[3/4] bg-bg2 overflow-hidden">
+            <img src="${a.img}" alt="${a.name}" class="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+
+            ${a.badge ? `<div class="absolute top-3 left-3 px-2 h-6 inline-flex items-center gap-1 bg-ink/85 backdrop-blur text-white rounded-md text-[10px] font-bold tracking-wider">
+              <i class="fa-solid fa-crown text-amber-300 text-[9px]"></i>${a.badge}
+            </div>` : ''}
+
+            <button onclick="event.preventDefault(); event.stopPropagation(); this.querySelector('i').classList.toggle('fa-solid'); this.querySelector('i').classList.toggle('fa-regular'); this.querySelector('i').classList.toggle('text-rose-500');"
+              class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/35 backdrop-blur flex items-center justify-center text-white hover:bg-black/55 transition">
+              <i class="fa-${a.selected ? 'solid text-rose-500' : 'regular'} fa-heart text-[12px]"></i>
+            </button>
+
+            ${a.selected ? `<div class="absolute top-3 right-14 px-2 h-6 inline-flex items-center gap-1 bg-brand text-white rounded-md text-[10px] font-bold">
+              <i class="fa-solid fa-check text-[9px]"></i>已选
+            </div>` : ''}
+          </div>
+
+          <div class="p-4">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-bold text-[15px] tracking-tight truncate">${a.name}</h3>
+              <span class="text-[11px] text-muted whitespace-nowrap">参演 <span class="text-ink font-semibold">${a.jobs}</span> 部</span>
+            </div>
+            <div class="mt-1.5 flex items-center gap-1.5">
+              <span class="inline-flex items-center gap-1 h-5 px-1.5 rounded-md ${t.bg} ${t.text} text-[10px] font-bold border ${t.border}">
+                <span class="w-1 h-1 rounded-full ${t.dot}"></span>${a.type}
+              </span>
+              <span class="text-[10px] text-faint">· ${a.gender} · ${a.age}岁 · ${a.height}cm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ HOVER LAYER (Behance profile card 风格) ============ -->
+        <div class="layer hover-layer">
+          <!-- 顶部 4 张作品缩略图 + 收藏按钮 absolute 右上角 -->
+          <div class="relative">
+            <div class="grid grid-cols-4 gap-[2px] bg-white" style="height:88px">
+              <img src="${getPortfolio(i)[0]}" class="w-full h-full object-cover" loading="lazy"/>
+              <img src="${getPortfolio(i)[1]}" class="w-full h-full object-cover" loading="lazy"/>
+              <img src="${getPortfolio(i)[2]}" class="w-full h-full object-cover" loading="lazy"/>
+              <img src="${getPortfolio(i)[3]}" class="w-full h-full object-cover" loading="lazy"/>
+            </div>
+            <button onclick="event.preventDefault(); event.stopPropagation(); this.querySelector('i').classList.toggle('fa-solid'); this.querySelector('i').classList.toggle('fa-regular'); this.querySelector('i').classList.toggle('text-rose-500');"
+              class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/35 backdrop-blur flex items-center justify-center text-white hover:bg-black/55 transition">
+              <i class="fa-${a.selected ? 'solid text-rose-400' : 'regular'} fa-heart text-[12px]"></i>
+            </button>
+          </div>
+
+          <!-- 圆头像（居中下沉重叠在缩略图下方） -->
+          <div class="flex justify-center -mt-9 relative z-10">
+            <div class="relative">
+              <div class="w-[72px] h-[72px] rounded-full overflow-hidden bg-white ring-4 ring-white shadow-card">
+                <img src="${a.img}" alt="${a.name}" class="w-full h-full object-cover" />
+              </div>
+              ${a.badge ? `<div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 h-5 inline-flex items-center gap-0.5 bg-ink text-white rounded-md text-[9px] font-bold tracking-wider whitespace-nowrap">
+                <i class="fa-solid fa-crown text-amber-300 text-[8px]"></i>${a.badge}
+              </div>` : ''}
+            </div>
+          </div>
+
+          <!-- 姓名 + 位置 -->
+          <div class="px-4 mt-2 text-center">
+            <h3 class="text-[18px] font-bold tracking-tight truncate">${a.name}</h3>
+            <div class="mt-1 flex items-center justify-center gap-1 text-[11px] text-muted">
+              <i class="fa-solid fa-location-dot text-[9px]"></i>${a.city}
+              <span class="mx-1.5 text-faint">·</span>
+              ${a.age} 岁
+              <span class="mx-1.5 text-faint">·</span>
+              ${a.height}cm
+            </div>
+          </div>
+
+          <!-- 标签 chips -->
+          <div class="px-4 mt-3 flex items-center justify-center gap-1.5 flex-wrap">
+            <span class="inline-flex items-center gap-1 h-6 px-2.5 rounded-full ${t.bg} ${t.text} text-[11px] font-bold border ${t.border}">
+              <span class="w-1 h-1 rounded-full ${t.dot}"></span>${a.type}
+            </span>
+            <span class="inline-flex items-center gap-1 h-6 px-2.5 rounded-full border border-faint/30 text-[11px] font-bold text-muted">
+              ${a.jobType}
+            </span>
+            <span class="inline-flex items-center gap-1 h-6 px-2.5 rounded-full border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+              <i class="fa-solid fa-check text-[8px]"></i>可约
+            </span>
+          </div>
+
+          <!-- 三列统计 -->
+          <div class="px-4 mt-3 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="text-[17px] font-bold tracking-tight text-ink">${a.jobs}</div>
+              <div class="mt-0.5 text-[10px] text-muted font-medium">参演作品</div>
+            </div>
+            <div class="border-x border-line">
+              <div class="text-[17px] font-bold tracking-tight text-ink">${a.rating}</div>
+              <div class="mt-0.5 text-[10px] text-muted font-medium">好评率</div>
+            </div>
+            <div>
+              <div class="text-[17px] font-bold tracking-tight text-ink">${a.price.replace('¥','')}<span class="text-[10px] text-muted font-medium ml-0.5">元</span></div>
+              <div class="mt-0.5 text-[10px] text-muted font-medium">日单价</div>
+            </div>
+          </div>
+
+          <!-- 底部 CTA -->
+          <button onclick="event.preventDefault(); window.location.href='pages/actor-detail.html'"
+            class="mx-4 mt-3 mb-4 w-[calc(100%-32px)] h-9 bg-white border border-ink/15 hover:bg-bg2 text-ink rounded-full text-[12px] font-bold flex items-center justify-center gap-1.5 transition active:scale-95 shadow-soft">
+            <i class="fa-regular fa-message text-[11px]"></i>查看完整档案
+          </button>
+        </div>
+      </a>
+    `);
+  });
+
+  // ============== LIST TABLE ==============
+  const tbody = document.getElementById('listTbody');
+  actors.forEach(a => {
+    const t = typeColors[a.type];
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr class="list-row">
+        <td class="px-5 py-3">
+          <div class="flex items-center gap-3">
+            <img src="${a.img}" class="w-10 h-10 rounded-lg object-cover"/>
+            <div>
+              <div class="font-semibold">${a.name}</div>
+              <div class="text-[11px] text-muted">${a.jobType} · ${a.city}</div>
+            </div>
+          </div>
+        </td>
+        <td class="px-5 py-3">
+          <span class="inline-flex items-center gap-1.5 px-2 h-6 rounded-md ${t.bg} ${t.text} text-[11px] font-bold border ${t.border}">
+            <span class="w-1 h-1 rounded-full ${t.dot}"></span>${a.type}
+          </span>
+        </td>
+        <td class="px-5 py-3 text-muted">${a.age} 岁</td>
+        <td class="px-5 py-3 text-muted">${a.height} cm</td>
+        <td class="px-5 py-3 font-semibold">${a.price}</td>
+        <td class="px-5 py-3">
+          <div class="flex items-center gap-1.5 text-[12px]">
+            <i class="fa-solid fa-star text-amber-400 text-[10px]"></i>
+            <span class="font-semibold">${a.rating}</span>
+            <span class="text-muted">(${a.ratePct})</span>
+          </div>
+        </td>
+        <td class="px-5 py-3"><span class="inline-flex items-center gap-1 px-2 h-6 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>8月可约</span></td>
+        <td class="px-5 py-3 text-right">
+          <button class="px-3 h-8 rounded-lg hover:bg-bg2 text-[12px] font-medium">详情</button>
+          <button class="px-3 h-8 rounded-lg bg-ink text-white text-[12px] font-medium">对比</button>
+        </td>
+      </tr>
+    `);
+  });
+
+  // ============== VIEW SWITCH ==============
+  const btnGrid = document.getElementById('viewGrid');
+  const btnList = document.getElementById('viewList');
+  const vGrid = document.getElementById('gridView');
+  const vList = document.getElementById('listView');
+  function setView(mode) {
+    if (mode === 'grid') {
+      vGrid.classList.remove('hidden'); vList.classList.add('hidden');
+      btnGrid.classList.add('active'); btnList.classList.remove('active');
+    } else {
+      vGrid.classList.add('hidden'); vList.classList.remove('hidden');
+      btnList.classList.add('active'); btnGrid.classList.remove('active');
+    }
+  }
+  btnGrid.addEventListener('click', () => setView('grid'));
+  btnList.addEventListener('click', () => setView('list'));
+
+  // ============== FILTER DRAWER ==============
+  const filterMask = document.getElementById('filterMask');
+  const filterPanel = document.getElementById('filterPanel');
+  function toggleFilter() {
+    if (filterMask.classList.contains('hidden')) {
+      filterMask.classList.remove('hidden');
+      requestAnimationFrame(() => filterPanel.classList.remove('-translate-x-full'));
+    } else {
+      filterPanel.classList.add('-translate-x-full');
+      setTimeout(() => filterMask.classList.add('hidden'), 350);
+    }
+  }
+  // expose
+  window.toggleFilter = toggleFilter;
+</script>
+
+</body>
+</html>
